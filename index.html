@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>babygame</title>
-<meta name="claude:search" content="Sito di giochi in italiano per bambini della scuola primaria. Dalla home, con un trenino che porta i cubi con il nome babygame, si sceglie un gioco: Sei Pinocchio e Sei Bullone, due storie illustrate a scelte. Portale di giochi, sala giochi, raccolta di avventure interattive.">
+<meta name="claude:search" content="Sito di giochi in italiano per bambini della scuola primaria. Dalla home, con un trenino che porta i cubi con il nome babygame, si sceglie un gioco: Sei Pinocchio e Sei Bullone, due storie illustrate a scelte, e Sei Guscio, un'avventura da esplorare nuotando nel mare. Portale di giochi, sala giochi, raccolta di avventure interattive.">
 <meta name="description" content="babygame: giochi e storie da giocare, per bambini della scuola primaria.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23e8402f'/%3E%3Cpath d='M22 14V48M22 36a10 10 0 1 1 0 6' stroke='%23fff' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +37,7 @@ h2{font-size:clamp(30px,5vw,44px)}
 main h2{text-align:center;margin-bottom:clamp(16px,3vw,28px)}
 #giochi{list-style:none;margin:0;padding:0;display:grid;gap:clamp(18px,2.4vw,28px);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 #giochi li{display:grid}
+@media(min-width:1040px){#giochi{display:flex;flex-wrap:wrap;justify-content:center}#giochi li{flex:0 0 calc((100% - 2*clamp(18px,2.4vw,28px))/3)}}
 .card{display:flex;flex-direction:column;border-radius:28px;overflow:hidden;color:#fff;text-decoration:none;box-shadow:0 8px 0 #23304f40;transition:transform .2s,box-shadow .2s}
 .card img,.card svg{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
 .card div{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 20px 22px}
@@ -79,7 +80,7 @@ footer b{display:block;font-weight:800;font-size:19px;color:var(--sun)}
 <footer><div>
   <h2>Per i grandi</h2>
   <ul>
-    <li><b>Per la scuola primaria</b>Storie brevi da leggere, con un pulsante che le legge ad alta voce.</li>
+    <li><b>Per la scuola primaria</b>Storie brevi da leggere, con un pulsante che le legge ad alta voce, e un mare da esplorare.</li>
     <li><b>Niente pubblicità</b>Non ci sono acquisti e non serve registrarsi.</li>
     <li><b>La partita si salva da sola</b>Resta su questo dispositivo: si può smettere e riprendere dopo.</li>
   </ul>
