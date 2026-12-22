@@ -1,0 +1,21 @@
+/* L'elenco dei giochi di babygame. Per aggiungerne uno:
+   1. metti il gioco in giochi/<id>/index.html
+   2. metti la sua immagine (640 × 400) in giochi/<id>/copertina.svg
+   3. aggiungi qui sotto una voce
+   salvataggio è facoltativo: la chiave di localStorage in cui il gioco salva la partita. */
+const GIOCHI = [
+  {
+    id: 'sei-pinocchio',
+    titolo: 'Sei Pinocchio',
+    frase: 'Sei un burattino di legno. Riempi i cuori, e attento alle bugie: il naso cresce!',
+    colore: '#2f4cb3',
+    salvataggio: 'pinocchio-save-v4'
+  },
+  {
+    id: 'sei-bullone',
+    titolo: 'Sei Bullone',
+    frase: 'Sei un robottino nello spazio. Accendi dieci stelle e diventa Capitano!',
+    colore: '#0f5b6b',
+    salvataggio: 'bullone-save-v1'
+  }
+];

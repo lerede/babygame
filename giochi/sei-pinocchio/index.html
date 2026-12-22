@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sei Pinocchio</title>
+<meta name="description" content="Sei Pinocchio: un'avventura a scelte dal romanzo di Collodi, per bambini della scuola primaria.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='28' cy='34' r='22' fill='%23f0c08a'/%3E%3Crect x='30' y='34' width='32' height='9' rx='4.5' fill='%23c47a35'/%3E%3Cellipse cx='22' cy='30' rx='4' ry='6' fill='%231f2a44'/%3E%3Cpath d='M8 20L28 0L46 20Z' fill='%232f4cb3'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Gioco a scelte in italiano per bambini della scuola primaria, dal romanzo Le avventure di Pinocchio di Collodi. Si leggono scene illustrate in un teatrino di burattini e si sceglie che cosa fare: le buone azioni riempiono i cuori, le bugie allungano il naso. Avventura testuale, storia interattiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@400;600;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<style>
+/* VOICE: fiaba giocosa e tenera, seconda persona, il lettore è il burattino
+   IDEA: un teatrino di burattini: sipario di velluto, quinte dipinte che cambiano a ogni capitolo
+   PICTURE: il palcoscenico in SVG con la scena del capitolo e te, Pinocchio, il cui naso cresce a ogni bugia
+   COLOUR and TYPE: velluto vinaccia, legno di pino, turchino della Fata come accento; Caprasimo + Literata
+   LAYOUT: titolo piccolo, palco in alto, poi pagina del racconto, scelte, e una riga di stato */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f8ff,#14203f);--ink:light-dark(#1f2a44,#eef3ff);--soft:light-dark(#5a6684,#a9b6d6);
+--vel:light-dark(#2f4cb3,#3a57c4);--vel2:light-dark(#23398a,#1b2a66);--pino:light-dark(#e89a4f,#f0a860);
+--tur:light-dark(#2b8a3e,#6fd38a);--card:light-dark(#ffffff,#1d2b52);--line:light-dark(#d6e4f7,#2c3d6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="hp" d="M12 20.5C5 15 1.5 11.5 1.5 7.2A5.3 5.3 0 0 1 12 5.2A5.3 5.3 0 0 1 22.5 7.2C22.5 11.5 19 15 12 20.5Z"/></defs></svg>
+<style>
+header{background:var(--vel);color:#fbeee8;padding:14px max(5vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font:400 clamp(26px,4vw,34px)/1.05 Caprasimo,Georgia,serif;margin:0}
+header p{margin:0;font-size:14px;opacity:.85}
+.hbtn{font:600 15px Literata,serif;background:transparent;color:#fbeee8;border:1.5px solid #fbeee8a0;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn:hover{background:#ffffff22}.hbtn:focus-visible,button:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+</style>
+<header>
+  <div><h1>Sei Pinocchio</h1></div>
+  <div class="hud" id="hud" role="img" aria-label="Cuori">
+    <svg class="face" viewBox="0 0 44 40" aria-hidden="true"><circle cx="18" cy="21" r="15" fill="#f0c08a"/><path d="M6 12L17 0L29 11Z" fill="#fff"/><circle cx="14" cy="19" r="2.2" fill="#1f2a44"/><circle cx="23" cy="19" r="2.2" fill="#1f2a44"/><rect x="19" y="22" width="22" height="6" rx="3" fill="#c47a35" stroke="#7a3b1f" stroke-width="1.4"/></svg>
+    <span class="hearts" id="hearts"></span>
+    <svg class="face kid" id="kid" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="15" fill="#f7cfae"/><path d="M4 21C3 6 14 3 21 4C32 4 38 12 36 21C32 17 30 13 28 11C22 15 12 14 9 13C8 16 6 18 4 21Z" fill="#7a4a27"/><circle cx="14.5" cy="22" r="2.2" fill="#1d72b8"/><circle cx="25.5" cy="22" r="2.2" fill="#1d72b8"/><path d="M14 28q6 6 12 0" stroke="#7a3b1f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  </div>
+  <div class="hbtns"><button class="hbtn" id="help" type="button" aria-label="Come si gioca"><span class="lg">Come si gioca</span><span class="sm" aria-hidden="true">?</span></button><button class="hbtn" id="restart" type="button" aria-label="Ricomincia"><span class="lg">Ricomincia</span><span class="sm" aria-hidden="true">↺</span></button></div>
+</header>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:#1a0a10b3;display:grid;place-items:center;padding:16px;overflow-y:auto}
+.ov[hidden]{display:none}
+.box{background:var(--bg);color:var(--ink);border-radius:20px;max-width:560px;width:100%;padding:clamp(20px,4vw,32px);box-shadow:0 20px 60px #0007;border-top:10px solid var(--vel);max-height:calc(100dvh - 32px);overflow-y:auto}
+.box h2{font:400 clamp(28px,5vw,36px)/1.05 Caprasimo,Georgia,serif;color:var(--vel);margin:0 0 12px}
+.box h3{font:600 16px Literata,serif;color:var(--tur);margin:18px 0 6px}
+.box p,.box li{font-size:16px;margin:0 0 8px}.box ul{padding-left:20px;margin:0}
+.box .go{margin-top:18px;width:100%;font:600 17px Literata,serif;background:var(--vel);color:#fff;border:0;border-radius:999px;min-height:50px;cursor:pointer}
+.box .go:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+</style>
+<div class="ov" id="rv" hidden role="dialog" aria-modal="true" aria-labelledby="rvT">
+ <div class="box">
+  <h2 id="rvT">Ricominciare?</h2>
+  <p>La storia riparte dal Capitolo I e torni ad avere 3 cuori.</p>
+  <div class="rvb"><button class="go alt" id="rvNo" type="button">No, continuo</button><button class="go" id="rvYes" type="button">Sì, ricomincia</button></div>
+ </div>
+</div>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle">
+ <div class="box">
+  <h2 id="hTitle">Come si gioca</h2>
+  <p>Sei Pinocchio, un burattino di legno. Vuoi diventare un bambino vero? <b>Riempi tutti i 10 cuori</b> prima della fine della storia!</p>
+  <div class="rules">
+   <div class="rule"><span class="ric"><svg class="ht on" viewBox="0 0 24 22"><use href="#hp"/></svg><b>+1</b></span><p><b>Fai una cosa buona</b>: guadagni un cuore. Se il naso è lungo, si accorcia un po’.</p></div>
+   <div class="rule"><span class="ric"><svg class="ht" viewBox="0 0 24 22"><use href="#hp"/></svg><b>−1</b></span><p><b>Fai una cosa cattiva</b>: perdi un cuore.</p></div>
+   <div class="rule"><span class="ric"><svg class="lnose" viewBox="0 0 44 40"><circle cx="14" cy="21" r="13" fill="#f0c08a"/><circle cx="11" cy="18" r="2.2" fill="#1f2a44"/><circle cx="19" cy="18" r="2.2" fill="#1f2a44"/><rect x="15" y="22" width="28" height="6" rx="3" fill="#c47a35" stroke="#7a3b1f" stroke-width="1.4"/></svg><b>−1</b></span><p><b>Dici una bugia</b>: perdi un cuore e il naso si allunga!</p></div>
+  </div>
+  <p>Parti con 3 cuori. Dopo ogni scelta il gioco ti dice perché hai guadagnato o perso un cuore. Gli zecchini d’oro fanno parte della storia e non danno punti.</p>
+  <p class="sub">Tocca una scelta per andare avanti. L’altoparlante giallo legge la storia ad alta voce. La partita si salva da sola. Dal romanzo di Carlo Collodi (1883).</p>
+  <button class="go" id="hClose" type="button">Si va in scena!</button>
+ </div>
+</div>
+<style>
+.stage{background:var(--vel2);padding:0 max(2vw,8px) 0}
+.stage svg{display:block;width:100%;max-width:1100px;margin:0 auto;height:clamp(220px,42vh,420px)}
+.nose{transition:width .9s cubic-bezier(.3,1.5,.5,1)}
+#fx *{transform-box:fill-box;transform-origin:center}
+.busy .ch{pointer-events:none}.busy .ch:not(.pick){opacity:.4}
+.ch.pick{border-color:var(--tur)!important;transform:translateX(6px)}
+</style>
+<div class="stage" aria-hidden="true">
+<svg id="svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0"/><stop id="s2" offset="1"/></linearGradient>
+    <linearGradient id="cur" x1="0" x2="1"><stop offset="0" stop-color="#1e2f7a"/><stop offset=".5" stop-color="#4466d6"/><stop offset="1" stop-color="#1e2f7a"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#sky)"/>
+  <g id="props"></g>
+  <rect y="330" width="800" height="70" id="ground"/>
+  <rect y="330" width="800" height="4" fill="#000" opacity=".15"/>
+  <g id="actor"><g id="pup" transform="translate(470 228)">
+    <ellipse cx="22" cy="104" rx="28" ry="5" fill="#000" opacity=".22"/>
+    <rect x="11" y="72" width="8" height="28" rx="4" fill="#d9a066"/><rect x="25" y="72" width="8" height="28" rx="4" fill="#d9a066"/>
+    <ellipse cx="15" cy="101" rx="8" ry="4.5" fill="#7a3b1f"/><ellipse cx="29" cy="101" rx="8" ry="4.5" fill="#7a3b1f"/>
+    <rect x="7" y="62" width="30" height="14" rx="5" fill="#2b8a3e"/>
+    <rect x="-3" y="40" width="9" height="22" rx="4.5" fill="#c9372a"/><circle cx="1.5" cy="63" r="5" fill="#f0c08a"/>
+    <rect x="38" y="40" width="9" height="22" rx="4.5" fill="#c9372a"/><circle cx="42.5" cy="63" r="5" fill="#f0c08a"/>
+    <rect x="5" y="36" width="34" height="30" rx="12" fill="#e2412f" id="shirt"/><circle cx="22" cy="46" r="2.2" fill="#fff"/><circle cx="22" cy="55" r="2.2" fill="#fff"/>
+    <rect x="18" y="26" width="8" height="12" fill="#e0aa6c"/>
+    <ellipse cx="-2" cy="7" rx="6" ry="8" fill="#e6ac72" stroke="#b9763f" stroke-width="1.4"/><path d="M-1 3q-3.5 4 0 8" stroke="#b9763f" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <circle cx="22" cy="4" r="26" fill="#f0c08a"/>
+    <path d="M0 -12L24 -60L44 -12Z" fill="#fff" id="hat"/><path d="M8 -28L40 -28" stroke="#ffc83d" stroke-width="5"/><circle cx="24" cy="-60" r="5" fill="#ffc83d"/>
+    <path d="M2 -6q2 -6 8 -6q-3 4 -2 8Z" fill="#6b4226"/>
+    <ellipse cx="16" cy="1" rx="4" ry="6" fill="#1f2a44"/><circle cx="17.5" cy="-1.5" r="1.6" fill="#fff"/>
+    <ellipse cx="31" cy="1" rx="5" ry="6.5" fill="#1f2a44"/><circle cx="33" cy="-1.5" r="2" fill="#fff"/>
+    <circle cx="35" cy="14" r="5" fill="#ff8fa8" opacity=".6"/><circle cx="9" cy="14" r="4" fill="#ff8fa8" opacity=".6"/>
+    <rect class="nose" id="nose" x="22" y="6" width="32" height="8" rx="4" fill="#c47a35" stroke="#7a3b1f" stroke-width="1.6"/>
+    <path d="M18 18q7 7 14 0" stroke="#7a3b1f" stroke-width="2.2" fill="none" stroke-linecap="round" id="mouth"/>
+    <g id="purse" style="display:none"><path d="M42 70q-10 16 -4 22q8 5 16 0q6 -8 -5 -22Z" fill="#a8693a" stroke="#5a2d16" stroke-width="1.5"/><path d="M40 71h11" stroke="#ffc83d" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="84" r="4" fill="#ffc83d"/></g>
+  </g>
+  <g id="boy" transform="translate(470 228)" style="display:none">
+    <ellipse cx="22" cy="104" rx="28" ry="5" fill="#000" opacity=".22"/>
+    <rect x="10" y="72" width="9" height="28" rx="4" fill="#f7cfae"/><rect x="25" y="72" width="9" height="28" rx="4" fill="#f7cfae"/>
+    <ellipse cx="14" cy="101" rx="8" ry="4.5" fill="#7a3b1f"/><ellipse cx="30" cy="101" rx="8" ry="4.5" fill="#7a3b1f"/>
+    <rect x="7" y="62" width="30" height="16" rx="5" fill="#2b8a3e"/>
+    <path d="M7 44L-10 26M37 44L54 26" stroke="#c9372a" stroke-width="9" stroke-linecap="round"/><circle cx="-12" cy="23" r="5.5" fill="#f7cfae"/><circle cx="56" cy="23" r="5.5" fill="#f7cfae"/>
+    <rect x="5" y="36" width="34" height="30" rx="12" fill="#e2412f"/><circle cx="22" cy="47" r="2.2" fill="#fff"/><circle cx="22" cy="56" r="2.2" fill="#fff"/>
+    <rect x="18" y="26" width="8" height="12" fill="#eebd98"/>
+    <circle cx="-4" cy="7" r="6" fill="#f7cfae"/><circle cx="48" cy="7" r="6" fill="#f7cfae"/><circle cx="22" cy="4" r="26" fill="#f7cfae"/>
+    <path d="M-5 4C-9 -18 6 -28 22 -27C40 -28 53 -16 49 4C44 -2 41 -7 38 -11C28 -5 14 -6 7 -10C5 -5 0 0 -5 4Z" fill="#7a4a27"/>
+    <ellipse cx="13" cy="4" rx="4.5" ry="6" fill="#1d72b8"/><circle cx="14.5" cy="1.5" r="1.8" fill="#fff"/><ellipse cx="31" cy="4" rx="4.5" ry="6" fill="#1d72b8"/><circle cx="32.5" cy="1.5" r="1.8" fill="#fff"/>
+    <circle cx="6" cy="14" r="4.5" fill="#ff8fa8" opacity=".6"/><circle cx="38" cy="14" r="4.5" fill="#ff8fa8" opacity=".6"/>
+    <path d="M20 11q2 2.5 4 0" stroke="#c98d68" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M13 17q9 9 18 0" stroke="#7a3b1f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </g></g>
+  <g id="fx"></g>
+  <rect id="cL" x="0" y="0" width="412" height="400" fill="url(#cur)" style="transform:translateX(-420px)"/>
+  <rect id="cR" x="388" y="0" width="412" height="400" fill="url(#cur)" style="transform:translateX(420px)"/>
+  <rect width="800" height="26" fill="url(#cur)"/>
+  <path d="M0 26 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0 q50 26 100 0Z" fill="#2f4cb3"/>
+  <path d="M0 0 h70 q-10 200 18 400 h-88Z" fill="url(#cur)"/>
+  <path d="M800 0 h-70 q10 200 -18 400 h88Z" fill="url(#cur)"/>
+  <path d="M60 230 q14 10 26 2" stroke="#ffc83d" stroke-width="5" fill="none"/><path d="M740 230 q-14 10 -26 2" stroke="#ffc83d" stroke-width="5" fill="none"/>
+</svg>
+</div>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) max(5vw,16px) 40px}
+.cap{color:var(--tur);font-weight:600;font-size:15px;margin:0 0 4px}
+#title{font:400 clamp(30px,5vw,44px)/1.05 Caprasimo,Georgia,serif;margin:0 0 16px;text-wrap:balance;color:var(--vel)}
+:root[data-theme=dark] #title{color:#ffd56b}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #title{color:#ffd56b}}
+#text p{margin:0 0 14px}#text em{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}.chips span{font:600 13px Literata,serif;background:var(--tur);color:#fff;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.fx{font-size:14px;color:var(--soft);font-style:italic;margin:-4px 0 14px}
+.in{animation:rise .6s ease both}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#choices{display:grid;gap:10px;margin-top:22px}
+.ch{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;font:16px/1.45 Literata,serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;min-height:52px;cursor:pointer;transition:border-color .2s,transform .2s}
+.ch:hover{border-color:var(--tur);transform:translateX(3px)}
+.ch kbd{flex:none;font:600 13px Literata,serif;background:var(--vel);color:#fff;border-radius:8px;width:26px;height:26px;display:grid;place-items:center;margin-top:1px}
+.end{background:var(--tur);color:#fff;border-color:transparent}.end kbd{background:#ffffff33}
+</style>
+<div class="side">
+<main>
+  <article id="page" aria-live="polite">
+    <button class="say" id="say" type="button" aria-label="Leggi ad alta voce" title="Leggi ad alta voce"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1f2a44"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#1f2a44" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+    <p class="cap" id="cap"></p>
+    <h2 id="title"></h2>
+    <div id="text"></div>
+  </article>
+</main>
+<div id="choices"></div>
+<div class="prog" aria-label="Avanzamento nella storia"><span id="progTxt"></span><div class="pbar"><i id="progBar"></i></div></div>
+
+</div>
+
+<style>
+/* ---------- Tutto in una schermata, su ogni dispositivo ---------- */
+html,body{height:100%}
+body{height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+header{padding:8px max(3vw,14px)}header p{font-size:13px}
+header h1{font-size:clamp(22px,3vw,30px)}
+.hbtn{min-height:38px;padding:6px 14px;font-size:14px}
+.stage svg{height:clamp(140px,30dvh,320px)}
+.side{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+main{padding:14px max(4vw,16px) 18px}
+#title{font-size:clamp(24px,3vw,32px);margin:0 0 8px}
+#text{font-size:16px;line-height:1.5}#text p{margin:0 0 10px}
+#choices{gap:8px;margin-top:12px}
+.ch{padding:9px 14px;min-height:44px;font-size:15.5px;gap:10px}
+@media (hover:none){.ch:hover{transform:none;border-color:var(--line)}}
+header{flex-wrap:nowrap}
+.why{font-weight:600;color:var(--tur)}
+.box .sub{font-size:14px;color:var(--soft);margin-top:-6px}
+.chips span,.ch.end{color:light-dark(#fff,#08262a)!important}
+.busy .stage{cursor:pointer}
+/* palette e caratteri per la primaria */
+body{font-family:Nunito,system-ui,sans-serif;font-size:17px}
+button,.ch,.ch kbd,.hbtn,.box h3,.chips span,.box .go{font-family:Nunito,system-ui,sans-serif!important}
+.ch{border-width:2px;border-radius:16px;font-weight:600}
+.ch kbd{border-radius:50%;width:28px;height:28px;font-weight:800}
+#choices .ch:nth-child(1) kbd{background:#2f4cb3}#choices .ch:nth-child(2) kbd{background:#2b8a3e}
+#choices .ch:nth-child(3) kbd{background:#a8551a}#choices .ch:nth-child(4) kbd{background:#1d72b8}
+#choices .ch.end kbd{background:#ffffff33}
+.ch:hover{border-color:#ffc83d}
+.ch.pick{border-color:#ffc83d!important}
+.cap{font-weight:800}
+.hbtn{border-color:#ffffffb0;font-weight:800}
+.box{border-top-color:#ffc83d}
+.ov{background:#1f2a44b3}
+@media (max-width:760px){header{flex-wrap:wrap}header>div:first-child{flex:1 1 auto}}
+/* Layout B: fumetto a tutto schermo */
+body{grid-template-rows:auto minmax(0,1fr) auto auto}
+.stage{grid-row:2;grid-column:1;padding:0;min-height:0;position:relative}
+.stage svg{width:100%;height:100%;max-width:none}
+.side{display:contents}
+main{grid-row:2;grid-column:1;align-self:start;justify-self:center;z-index:5;width:calc(100% - 20px);max-width:680px;max-height:54%;overflow-y:auto;overscroll-behavior:contain;margin:10px;padding:10px 14px 12px;background:#fffbe8;color:#1f2a44;border:3px solid #1f2a44;border-radius:18px;box-shadow:0 5px 0 #1f2a4440}
+main .cap{color:#2b8a3e;margin:0}
+main #title{font-size:clamp(20px,2.6vw,28px);color:#2f4cb3!important;margin:0 0 6px}
+main #text{font-size:16px;line-height:1.45}main #text p{margin:0 0 8px}main #text p:last-child{margin:0}
+main #text em,main .fx{color:#5a6684}
+#choices{grid-row:3;grid-column:1;margin:0;padding:10px 12px;background:var(--bg);display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));border-top:3px solid #1f2a44}
+.hbtn .sm{display:none}
+.ch{position:relative}
+.bpops{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px;pointer-events:none}
+.bpops .pop{position:static;animation:bpop 1.6s ease both}
+.bpops .pop+.pop{animation-delay:.15s}
+@keyframes bpop{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.25);opacity:1}35%{transform:scale(1)}85%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+.busy .ch.pick{opacity:1}
+.rvb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box .go.alt{background:transparent;color:var(--vel);border:2px solid var(--vel)}
+:root[data-theme=dark] .box .go.alt{color:#fff;border-color:#fff}
+.prog{grid-row:4;grid-column:1;display:flex;align-items:center;gap:10px;padding:7px 14px 9px;background:var(--bg);font:700 13px Nunito,system-ui,sans-serif;color:var(--soft)}
+.prog span{white-space:nowrap}
+.pbar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffc83d,#e89a4f);transition:width .8s}
+body{grid-template-rows:auto auto minmax(0,1fr) auto}
+.prog{grid-row:2;padding:5px 12px 6px;background:var(--vel2);color:#fbeee8;border-top:1px solid #ffffff22}
+.prog .pbar{background:#ffffff30;height:8px}
+.stage,main{grid-row:3}
+#choices{grid-row:4}
+main .cap{display:none}
+.say{float:right;width:40px;height:40px;margin:-2px -4px 4px 10px;border-radius:50%;border:2px solid #1f2a44;background:#ffc83d;display:grid;place-items:center;cursor:pointer;padding:0}
+.say[hidden]{display:none}
+.say.on{background:#2b8a3e}.say.on path{fill:#fff;stroke:#fff}
+main{transition:opacity .3s,transform .3s}
+body.acting main{opacity:0;transform:translateY(-10px) scale(.97);pointer-events:none}
+main #title{font-size:clamp(18px,2.1vw,23px)}
+.pop{position:absolute;right:6px;top:-8px;font:800 13px/1.3 Nunito,system-ui,sans-serif;font-style:normal;padding:1px 8px;border-radius:999px;background:#ffc83d;color:#1f2a44;box-shadow:0 2px 0 #0003;pointer-events:none;animation:popin 2.4s ease both}
+.pop.bad{background:#ff9a85}
+@keyframes popin{0%{transform:translateY(8px) scale(.5);opacity:0}12%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateY(-6px);opacity:0}}
+@keyframes flash{50%{background:#ffffff4d}}
+@media (max-width:760px){
+ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:8px 10px}
+ header h1{font-size:22px}
+ header{padding:6px 10px 8px;gap:5px 8px}
+ header h1{font-size:20px;align-self:center}
+ .hbtns{grid-column:3;grid-row:1;gap:6px;flex-wrap:nowrap}
+ .hbtn{min-height:34px;width:34px;padding:0;font-size:18px;line-height:1;display:grid;place-items:center}
+ .hbtn .lg{display:none}.hbtn .sm{display:inline}
+ main{margin:8px;width:calc(100% - 16px);padding:8px 12px 10px;max-height:62%;border-width:2.5px}
+ main #title{font-size:18px;margin-bottom:4px}
+ main #text{font-size:15px;line-height:1.4}
+ #choices{padding:8px 10px;gap:6px}
+ .ch{padding:7px 10px;min-height:40px;font-size:15px;gap:8px}
+ .ch kbd{width:22px;height:22px;font-size:12px}
+}
+@media (max-height:560px){header p{display:none}header{padding:4px 14px}.hbtn{min-height:34px;padding:4px 12px}#title{font-size:22px}main{padding-top:10px}}
+/* cuori: l'unico punteggio */
+.hud{display:flex;align-items:center;gap:8px;flex:none}
+.hearts{display:flex;gap:3px}
+.ht{width:25px;height:23px;display:block;overflow:visible;fill:#ffffff1f;stroke:#ffffffa6;stroke-width:1.6}
+.ht.on{fill:#ff5d7d;stroke:#fff}
+.face{width:38px;height:36px;flex:none}
+.kid{filter:grayscale(1);opacity:.55;transition:filter .5s,opacity .5s}
+.hud.full .kid{filter:none;opacity:1;animation:joy .6s ease 3}
+@keyframes joy{50%{transform:scale(1.25)}}
+.ht.gain{animation:gain .6s ease}@keyframes gain{0%{transform:scale(.3)}55%{transform:scale(1.6)}}
+.ht.lose{animation:lose .7s ease}@keyframes lose{0%{fill:#ff5d7d;transform:none}25%{fill:#ff5d7d;transform:rotate(-16deg) scale(1.3)}50%{fill:#ff5d7d;transform:rotate(16deg) scale(1.3)}}
+.fly{position:fixed;z-index:40;width:44px;height:40px;margin:-20px 0 0 -22px;fill:#ff5d7d;stroke:#fff;stroke-width:1.6;pointer-events:none}
+.bpops{top:0}
+.bpops .pop{display:flex;align-items:center;gap:4px;font-size:15px;padding:3px 10px}
+.pop .ht{width:17px;height:16px;fill:#e0476a;stroke:none}
+.why{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:5px 10px;border-radius:12px;font-weight:700;color:#1f2a44;background:#e9edf5}
+main #text .why b{white-space:nowrap}
+.why .ht{flex:none;width:20px;height:19px;fill:none;stroke:#5a6684}
+.why.good{background:#d8f3dc}.why.good .ht{fill:#e0476a;stroke:none}
+.why.bad{background:#ffe0d6}.why.bad .ht{stroke:#a52a1c}
+main #text .fin{font-weight:800;color:#23703a}
+main #text .lost{margin:4px 0 0;padding-left:20px}
+.rules{display:grid;gap:8px;margin:14px 0}
+.rule{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.rule p{margin:0}
+.ric{display:flex;align-items:center;gap:6px;font-size:20px}
+.box .ht{width:34px;height:31px;fill:none;stroke:var(--soft)}.box .ht.on{fill:#e0476a;stroke:none}
+.lnose{width:44px;height:40px}
+.box .sub{margin-top:0}
+#ov .go{position:sticky;bottom:0}
+@media (max-width:760px){
+ header{grid-template-columns:minmax(0,1fr) auto}
+ .hbtns{grid-column:2}
+ .hud{grid-column:1/-1;grid-row:2;justify-content:center;gap:6px}
+ .ht{width:23px;height:21px}
+ .face{width:30px;height:28px}
+ .bpops .pop{font-size:13px;padding:2px 8px}
+}
+@media (max-width:760px) and (max-height:700px){main{max-height:76%;padding:6px 10px 8px}main #text{font-size:14.5px;line-height:1.32}main #text p{margin:0 0 5px}main #text .why{margin:0 0 5px;padding:3px 8px}.say{width:34px;height:34px}}
+@media (min-width:761px) and (max-height:500px){main{max-width:52%;justify-self:start;max-height:calc(100% - 12px);margin:6px 6px 6px 10px;padding:5px 12px 7px}main #title{font-size:17px;margin:0 0 2px}main #text{font-size:14px;line-height:1.3}main #text p{margin:0 0 4px}main #text .why{margin:0 0 4px;padding:2px 8px}.say{width:32px;height:32px}#choices{padding:6px 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.ch{padding:5px 10px;font-size:14px;min-height:38px}}
+@media (min-width:761px) and (max-width:1000px){.hbtn .lg{display:none}.hbtn .sm{display:inline}}
+@media (max-width:760px) and (max-height:600px){header{grid-template-columns:auto minmax(0,1fr) auto}.hud{grid-column:2;grid-row:1}.hbtns{grid-column:3}}
+</style>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* ---------- Scene dipinte ---------- */
+const tree=(x,s=1,c='#1f4a33')=>`<g transform="translate(${x} 330) scale(${s})"><rect x="-6" y="-40" width="12" height="40" fill="#4a2f1d"/><path d="M0-150 L46-40 H-46Z" fill="${c}"/><path d="M0-150 L46-40 H0Z" fill="#000" opacity=".15"/></g>`;
+const house=(x,w,h,c,roof='#8c3b2a')=>`<g><rect x="${x}" y="${330-h}" width="${w}" height="${h}" fill="${c}"/><rect x="${x+w/2}" y="${330-h}" width="${w/2}" height="${h}" fill="#000" opacity=".1"/><path d="M${x-8} ${330-h} L${x+w/2} ${300-h} L${x+w+8} ${330-h}Z" fill="${roof}"/><rect x="${x+w*.3}" y="${330-h*.6}" width="${w*.18}" height="${h*.22}" fill="#ffd98a"/></g>`;
+const moon=(x,y)=>`<circle cx="${x}" cy="${y}" r="60" fill="url(#glow)"/><circle cx="${x}" cy="${y}" r="22" fill="#fff4cf"/>`;
+const stars=()=>Array.from({length:22},(_,i)=>`<circle cx="${(i*137)%700+60}" cy="${(i*71)%150+40}" r="${i%3?1.2:2}" fill="#fff" opacity=".8"/>`).join('');
+const waves=(c,y=300)=>[0,1,2].map(i=>`<path d="M0 ${y+i*22} q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 V400 H0Z" fill="${c}" opacity="${.55+i*.2}"/>`).join('');
+
+const S={
+ bottega:{sky:['#7a5135','#5b3a24'],g:'#3e2716',p:`<rect x="90" y="60" width="620" height="270" fill="#6b4529"/><rect x="150" y="100" width="110" height="90" fill="#9fd3e6"/><path d="M205 100v90M150 145h110" stroke="#6b4529" stroke-width="6"/><circle cx="600" cy="230" r="40" fill="#e07b2b" opacity=".6"/><path d="M560 260 h80 v70 h-80z" fill="#2b1a10"/><text x="600" y="300" font-size="12" fill="#e9c" text-anchor="middle" font-family="serif"></text><rect x="250" y="270" width="170" height="14" fill="#a8693a"/><rect x="262" y="284" width="10" height="46" fill="#7a4a27"/><rect x="398" y="284" width="10" height="46" fill="#7a4a27"/><path d="M290 262 l30-14 l6 10z" fill="#bbb"/>`},
+ strada:{sky:['#1d2a4f','#3b4f7a'],g:'#5a5348',p:moon(640,90)+stars()+house(110,120,160,'#c9a07a')+house(260,90,120,'#b9886a','#6e2f22')+house(620,130,140,'#d1b08c')},
+ casa:{sky:['#3a2618','#2a1a10'],g:'#2a1a10',p:`<rect x="90" y="60" width="620" height="270" fill="#4d3220"/><rect x="170" y="170" width="150" height="160" fill="#2a1a10"/><path d="M170 170h150l-20-30h-110z" fill="#5f3e28"/><ellipse cx="245" cy="270" rx="44" ry="30" fill="#7a7a7a"/><path d="M225 250q20-40 40 0" stroke="#ddd" stroke-width="3" fill="none" opacity=".7"/><path d="M215 300 q30-30 60 0z" fill="#ff8a3a"/><g transform="translate(640 300)"><ellipse rx="16" ry="8" fill="#5bbf4f"/><path d="M10-4 l20-22 M14-2 l24-14" stroke="#5bbf4f" stroke-width="2"/><circle cx="-12" cy="-3" r="2" fill="#000"/></g>`},
+ teatro:{sky:['#f6b04a','#f7d488'],g:'#a36b3c',p:`<path d="M200 330 V170 L400 70 L600 170 V330Z" fill="#c0392b"/>${[0,1,2,3,4].map(i=>`<path d="M${240+i*80} 330 V${150-(i%2)*0} L${280+i*80} 130 V330Z" fill="#f7efe0" opacity=".9"/>`).join('')}<rect x="340" y="230" width="120" height="100" fill="#2a1414"/><path d="M400 70 v-40" stroke="#5a2d16" stroke-width="4"/><path d="M400 30 l40 10 l-40 10z" fill="${'#0f8f95'}"/>`},
+ bosco:{sky:['#0c1830','#1d3550'],g:'#1b2a1e',p:moon(150,90)+stars()+tree(120,1.1,'#15382a')+tree(250,.8)+tree(660,1.3,'#15382a')+tree(740,.9)+`<g transform="translate(360 330)"><rect x="-14" y="-170" width="28" height="170" fill="#3b2617"/><path d="M0-160 q-80-10 -110 30 M0-130 q90-20 120 20" stroke="#3b2617" stroke-width="12" fill="none"/><circle cx="-40" cy="-210" r="70" fill="#183b29"/><circle cx="40" cy="-200" r="64" fill="#1e4532"/></g>`},
+ osteria:{sky:['#22284a','#4a3f6a'],g:'#4b4036',p:stars()+house(180,260,170,'#b0805a','#6e2f22')+`<g transform="translate(470 180)"><rect x="-4" y="0" width="4" height="40" fill="#333"/><circle cx="30" cy="40" r="26" fill="#e9dcc4"/><path d="M14 40 q16-18 32 0 q-16 14 -32 0z" fill="#d23b2b"/><path d="M44 36 l12-10 M44 44 l12 10" stroke="#d23b2b" stroke-width="3"/></g>`},
+ fata:{sky:['#a6e3e0','#e7f6f2'],g:'#7fb36a',p:tree(110,.9,'#3f8a52')+tree(720,1.1,'#3f8a52')+house(200,180,150,'#fbfbf7','#43c7c9')+`<circle cx="610" cy="190" r="26" fill="#2bb3b1"/><circle cx="610" cy="200" r="16" fill="#f4d6c2"/><path d="M590 230 h40 l10 100 h-60z" fill="#e8f7f6"/>`},
+ campo:{sky:['#f2c27a','#f6e0b0'],g:'#9b7b44',p:[0,1,2,3,4,5].map(i=>`<ellipse cx="${130+i*110}" cy="${332}" rx="30" ry="9" fill="#7b5c2e"/>`).join('')+`<rect x="640" y="200" width="6" height="130" fill="#5a3b1d"/><rect x="590" y="190" width="110" height="46" fill="#e9dcbf"/><text x="645" y="219" font-size="14" text-anchor="middle" fill="#5a3b1d" font-family="Literata,serif">Campo</text>`},
+ prigione:{sky:['#3a3a42','#2a2a30'],g:'#222',p:`<rect x="90" y="60" width="620" height="270" fill="#4a4a52"/>`+Array.from({length:10},(_,i)=>`<rect x="${130+i*60}" y="60" width="10" height="270" fill="#1c1c22"/>`).join('')+`<rect x="320" y="100" width="70" height="50" fill="#9fb4c9" opacity=".5"/>`},
+ mare:{sky:['#7cc4e4','#d7eef6'],g:'#1d5d7a',p:`<circle cx="160" cy="100" r="34" fill="#fff1b5"/>`+waves('#2a7fa8')+`<g transform="translate(600 278)"><path d="M-40 0 h80 l-14 18 h-52z" fill="#7a4a27"/><path d="M0 0 v-60 l34 50z" fill="#fff"/></g>`},
+ api:{sky:['#9fd8f0','#e5f5ff'],g:'#d9c27a',p:waves('#3b9cc2',318)+`<ellipse cx="400" cy="335" rx="300" ry="40" fill="#d9c27a"/>`+house(200,110,110,'#f2e2b8','#c9873a')+`<g transform="translate(560 250)">${[0,1,2,3].map(i=>`<ellipse cy="${i*18}" rx="${26+i*6}" ry="11" fill="#e6b33d"/>`).join('')}<rect x="-6" y="40" width="12" height="12" fill="#5a3b1d"/></g>`},
+ balocchi:{sky:['#ff9ac1','#ffe0a8'],g:'#e06a4a',p:`<path d="M120 330 V200 L190 140 L260 200 V330Z" fill="#ffd34a"/><path d="M540 330 V180 L620 110 L700 180 V330Z" fill="#43c7c9"/>`+[0,1,2,3,4,5].map(i=>`<g><line x1="${300+i*40}" y1="${200+i%2*20}" x2="${310+i*36}" y2="320" stroke="#555"/><circle cx="${300+i*40}" cy="${190+i%2*20}" r="16" fill="${['#e74c3c','#3498db','#f1c40f','#9b59b6','#2ecc71','#e67e22'][i]}"/></g>`).join('')},
+ pescecane:{sky:['#0d0a0f','#1d1418'],g:'#2a1d22',p:Array.from({length:6},(_,i)=>`<path d="M${80+i*130} 330 Q${145+i*130} ${60} ${210+i*130} 330" stroke="#3a2a2e" stroke-width="14" fill="none"/>`).join('')+`<circle cx="250" cy="260" r="80" fill="url(#glow)"/><rect x="200" y="290" width="100" height="10" fill="#5a3b1d"/><rect x="246" y="262" width="8" height="28" fill="#f2eedc"/><path d="M250 248 q6 8 0 14 q-6-6 0-14" fill="#ffcf5a"/><g transform="translate(320 250)"><circle r="14" fill="#e8c9a8"/><path d="M-12 6 q12 20 24 0" fill="#ddd"/><rect x="-14" y="14" width="28" height="56" rx="6" fill="#6b5240"/></g>`},
+ finale:{sky:['#ffd7a0','#fff3dc'],g:'#8fc06a',p:`<circle cx="620" cy="140" r="50" fill="#ffe9a8"/>`+house(160,170,150,'#fdf3e3','#c0392b')+tree(720,.9,'#3f8a52')+`<g transform="translate(380 270)"><circle r="14" fill="#e8c9a8"/><rect x="-14" y="14" width="28" height="46" rx="6" fill="#6b5240"/></g>`}
+};
+
+/* ---------- La sceneggiatura ---------- */
+const N={
+start:{c:'Capitolo I',sc:'bottega',h:'Un pezzo di legno che parla',t:[
+'Il primo suono che ascolti è uno scricchiolio. Poi una pialla che ti fa il solletico. Apri gli occhi, appena intagliati, e vedi un vecchietto con una parrucca gialla come la polenta che ti guarda con meraviglia.',
+'«Ti chiamerò Pinocchio» dice Geppetto. Ti ha appena finito le gambe. Le senti formicolare: la porta della bottega è aperta e la strada ti chiama.'],
+ch:[['Fare una linguaccia e scappare in strada a gambe levate','strada',{}],
+['Dire «Grazie, babbo» e restare a guardarlo lavorare','casa',{}]]},
+strada:{c:'Capitolo I',sc:'strada',h:'La prima fuga',t:[
+'Corri per il paese, toc toc toc, più veloce di una lepre. Geppetto ti insegue senza fiato. Un carabiniere ti afferra per il naso, che per fortuna è lungo.',
+'La gente brontola: «Povero burattino, chissà come lo tratta quel vecchio!». E così è Geppetto a finire in prigione, mentre tu torni a casa da solo.'],
+ch:[['Tornare nella casetta vuota','casa',{flag:'solo'}],
+['Correre alla prigione a dire che è stata colpa tua','casa',{flag:'solo'},null,'Il carabiniere ti ride in faccia: «Un burattino che testimonia? Fila a casa!». Ma Geppetto, da dietro le sbarre, ti ha sentito.'],
+['Restare in piazza a fare il prepotente con i monelli','casa',{flag:'solo'},null,'Al tramonto i monelli se ne vanno a cena dalle loro mamme. Tu no.']]},
+casa:{c:'Capitolo II',sc:'casa',h:'Il Grillo parlante',t:[
+'La stanzina è povera: sul muro c’è un focolare dipinto, con una pentola che bolle per finta. Da un angolo esce un grillo, vecchio di cent’anni.',
+'«Guai ai ragazzi che si ribellano ai genitori» ti dice. «Va’ a scuola, o impara un mestiere, o finirai male.»'],
+ch:[['Ascoltarlo e promettere che cambierai','fame',{}],
+['Tirargli un martello di legno','fame',{flag:'martello'}],
+['Mentire: «Io vado già a scuola, sai?»','fame',{}]]},
+fame:{c:'Capitolo III',sc:'casa',h:'Una notte di fame',t:[
+'Hai una fame da lupi. Trovi un uovo, ma ne esce un pulcino che ti saluta e vola via. Ti addormenti coi piedi sul braciere e al mattino… i piedi non ci sono più, bruciati.',
+'Bussano. È Geppetto, liberato. Ti guarda, sospira, e ti rifà i piedi nuovi. Poi esce con la sua casacca e torna senza: l’ha venduta per comprarti l’Abbecedario.'],
+ch:[['Abbracciarlo e giurare che andrai a scuola','mattina',{}],
+['Prendere il libro senza dire niente','mattina',{}]]},
+mattina:{c:'Capitolo IV',sc:'strada',h:'Pifferi e tamburi',t:[
+'Ti incammini verso la scuola con l’Abbecedario sotto il braccio. Ma dal fondo della piazza arrivano note di pifferi e colpi di grancassa: il Gran Teatro dei Burattini!',
+'Il biglietto costa quattro soldi. Tu non hai un soldo. Hai solo un libro nuovo.'],
+ch:[['Tirare dritto fino a scuola','scuola',{flag:'letto'}],
+['Vendere l’Abbecedario ed entrare a teatro','teatro',{}],
+['Dire a un passante che il libro te l’ha regalato il re, e venderlo caro','teatro',{}]]},
+scuola:{c:'Capitolo IV',sc:'strada',h:'Il primo giorno',t:[
+'Il maestro ti mette al primo banco. Impari le lettere in un giorno, e le parole in due. Leggere è come avere occhi nuovi.',
+'All’uscita il teatro è ancora lì, e un burattino in vetrina ti fa cenno: «Fratello, vieni a trovarci!». Hai già fatto il tuo dovere, pensi. Una sbirciatina non farà male.'],
+ch:[['Entrare dal retro, solo per salutare','teatro',{}],
+['Tornare a casa a leggere qualcosa a Geppetto','casasera',{}],
+['Dire al burattino che sei il figlio del re e hai il palco riservato','teatro',{}]]},
+casasera:{c:'Capitolo IV',sc:'casa',h:'Una sera di lettura',t:[
+'Geppetto ti ascolta compitare le prime parole con gli occhi lucidi. Ma tossisce forte, trema dal freddo senza la sua casacca, e nella dispensa c’è solo mezza pera.',
+'In piazza si dice che Mangiafuoco paghi bene chi lo aiuta a montare il teatro. Domattina potresti andarci tu.'],
+ch:[['All’alba, andare al teatro a cercare lavoro','teatro',{}],
+['Restare a scaldare il babbo e uscire solo a mezzogiorno','teatro',{},null,'Arrivi tardi: lo spettacolo è già cominciato, e i burattini ti trascinano sul palco.']]},
+teatro:{c:'Capitolo V',sc:'teatro',h:'Mangiafuoco',t:[
+'Arlecchino e Pulcinella ti riconoscono subito e ti portano in trionfo. Lo spettacolo si ferma. Dal buio esce Mangiafuoco, con una barba nera che gli arriva ai piedi.',
+'L’arrosto per cena è a metà cottura e manca la legna. «Gettate nel fuoco Arlecchino!» tuona.'],
+ch:[['«Allora buttate me, al posto suo!»','monete',{borsa:1}],
+['Piangere e implorare pietà per il tuo amico','monete',{borsa:1}],
+['Dire che Arlecchino è di legno marcio e brucerebbe male','monete',{borsa:1}]]},
+monete:{c:'Capitolo V',sc:'teatro',h:'Etcì!',t:[
+'Mangiafuoco starnutisce forte: è il suo modo di commuoversi. Rinuncia all’arrosto, ti chiede di Geppetto e ti mette in mano degli zecchini d’oro.',
+'«Portali al tuo babbo, e salutalo da parte mia.»'],
+ch:[['Correre verso casa con le monete in tasca','gattovolpe',{}],
+['Lasciare uno zecchino ad Arlecchino, che è più povero di te','gattovolpe',{}],
+['Dire che Geppetto è malato e chiederne uno in più','gattovolpe',{},null,'Mangiafuoco starnutisce di nuovo e te lo dà. Il naso ti prude per tutta la strada.']]},
+gattovolpe:{c:'Capitolo VI',sc:'strada',h:'La Volpe e il Gatto',t:[
+'A metà strada incontri una Volpe zoppa e un Gatto cieco, che camminano appoggiandosi l’uno all’altro. «Buon giorno, Pinocchio» dice la Volpe. «Che cos’hai lì in tasca?»'],
+ch:[['Mostrare gli zecchini, fiero','invito',{}],
+['Mentire: «Niente, sono povero come voi»','invito',{},null,'Ma le monete tintinnano a ogni passo, e la Volpe sorride.'],
+['Salutarli in fretta e tirare dritto verso casa','assassini',{flag:'dritto'}]]},
+invito:{c:'Capitolo VI',sc:'strada',h:'Il Campo dei miracoli',t:[
+'«C’è un paese chiamato Acchiappacitrulli» sussurra la Volpe. «Lì c’è un campo benedetto: semini uno zecchino e nasce un albero carico di zecchini.»',
+'Il Gatto annuisce con gli occhi chiusi. Pensi a Geppetto senza casacca. E a mille zecchini.'],
+ch:[['Andare con loro','osteria',{}],
+['Ringraziare e tornare da Geppetto','assassini',{flag:'dritto'}]]},
+osteria:{c:'Capitolo VII',sc:'osteria',h:'L’osteria del Gambero Rosso',t:[
+'All’osteria il Gatto ordina trentacinque triglie, la Volpe una lepre in dolceagro. Tu mangi poco: pensi agli alberi d’oro.',
+'Ti svegliano a mezzanotte. I tuoi compagni sono partiti prima, dice l’oste, e hanno lasciato a te il conto: uno zecchino.'],
+ch:[['Pagare e ripartire nel buio','assassini',{}],
+['Dire all’oste che pagheranno loro domani','assassini',{},null,'L’oste non ci crede neanche un po’. Paghi lo stesso.']]},
+assassini:{c:'Capitolo VIII',sc:'bosco',h:'Gli assassini',t:[
+'Il bosco è nero. Un’ombra minuscola brilla su un tronco: è il Grillo, o il suo spirito. «Torna indietro» ti dice.',
+'Troppo tardi. Due figure incappucciate in sacchi da carbone saltano fuori: «O la borsa o la vita!». Una è zoppa. L’altra non sembra vederci bene.'],
+ch:[['Nascondere le monete sotto la lingua e scappare','quercia',{flag:'nascoste'}],
+['Consegnare le monete per salvarti','fata',{borsa:0},null,'Gli incappucciati spariscono tra gli alberi. Cammini fino all’alba e crolli davanti a una casetta bianca.'],
+['Dire che le hai date tutte a un povero','quercia',{}]]},
+quercia:{c:'Capitolo IX',sc:'bosco',h:'La Quercia grande',t:[
+'Corri per chilometri. Gli assassini ti raggiungono, ti appendono a un ramo della Quercia grande e aspettano che tu apra la bocca. Tu stringi i denti.',
+'All’alba, da una finestra, una bambina dai capelli turchini batte tre volte le mani. Un falco ti libera, un can barbone in livrea ti porta via in carrozza.'],
+ch:[['Lasciarti portare dalla Fata','fata',{}],
+['Ringraziare il falco e il cane, uno per uno','fata',{}],
+['Dire al cane che lassù ti eri appeso da solo, per gioco','fata',{},null,'Il can barbone alza un sopracciglio e non dice niente. Ma il naso sì.']]},
+fata:{c:'Capitolo X',sc:'fata',h:'La Fata dai capelli turchini',t:[
+'Ti risvegli in un letto bianco. Un Corvo, una Civetta e il Grillo discutono se tu sia vivo o morto. La Fata ti porge un bicchiere: medicina amarissima.'],
+ch:[['Berla d’un fiato','fatabugia',{}],
+['Rifiutarla finché non ti dà lo zucchero','becchini',{}]]},
+becchini:{c:'Capitolo X',sc:'fata',h:'Quattro conigli neri',t:[
+'La porta si apre ed entrano quattro conigli neri come l’inchiostro, con una piccola bara sulle spalle. «Siamo venuti a prenderti.»'],
+ch:[['«Datemi la medicina, subito!»','fatabugia',{}],
+['«Ma io sto benissimo, guardate!»','fatabugia',{},null,'Provi ad alzarti e ricadi sul cuscino. I conigli non si muovono. Alla fine bevi, tappandoti il naso, che intanto si è allungato un po’.'],
+['Chiedere scusa alla Fata per aver fatto i capricci','fatabugia',{},null,'Bevi tutto. La Fata ti accarezza la testa e i conigli se ne vanno brontolando.']]},
+fatabugia:{c:'Capitolo XI',sc:'fata',h:'Le gambe corte',t:[
+'Stai meglio. La Fata si siede accanto a te. «E le monete d’oro, Pinocchio? Dove sono adesso?»'],
+ch:[['Dire la verità, tutta','partenza',{}],
+['«Le ho perse nel bosco»','bugia2',{}]]},
+bugia2:{c:'Capitolo XI',sc:'fata',h:'Il naso cresce',t:[
+'Senti un pizzicore. Il naso si allunga di due dita. La Fata ride piano. «E dove le hai perse, di preciso?»'],
+ch:[['«Me le sono inghiottite con la medicina!»','nasolungo',{}],
+['Abbassare gli occhi e confessare','partenza',{}]]},
+nasolungo:{c:'Capitolo XI',sc:'fata',h:'Un naso da non passare la porta',t:[
+'Il naso cresce tanto che sbatte contro il vetro, poi contro il soffitto. Non riesci più a girarti nel letto.',
+'La Fata ti lascia piangere mezz’ora, poi chiama un migliaio di picchi che, toc toc, te lo riportano alla misura giusta. «Le bugie si riconoscono subito» dice.'],
+ch:[['Chiedere scusa','partenza',{}],
+['Dire che quel naso ti piace così','partenza',{},null,'La Fata chiama i picchi lo stesso, ma solo la metà. Ti resta un naso un po’ più lungo di prima.']]},
+partenza:{c:'Capitolo XII',sc:'strada',h:'Di nuovo in cammino',t:[
+'La Fata ti dice che Geppetto sta venendo a prenderti. Corri a incontrarlo. Alla svolta della strada, però, ecco di nuovo la Volpe e il Gatto, tutti sorrisi.',
+'«Il Campo dei miracoli è qui vicino. Sei ancora in tempo.»'],
+ch:[['Seminare gli zecchini nel Campo','campo',{borsa:0},s=>s.borsa],
+['«Non mi fido più di voi»','spiaggia',{}],
+['Andarci comunque, anche senza monete, per curiosità','campo',{},s=>!s.borsa]]},
+campo:{c:'Capitolo XIII',sc:'campo',h:'Il Campo dei miracoli',t:[
+'Scavi una buca, ci metti dentro gli zecchini, li innaffi con l’acqua di una pozzanghera. La Volpe ti dice di tornare fra venti minuti.',
+'Torni. Non c’è nessun albero. Non ci sono più nemmeno gli zecchini. Un pappagallo ride a crepapelle su un ramo.'],
+ch:[['Leggere il cartello piantato in mezzo al campo','cartello',{},s=>s.f.letto],
+['Correre dal giudice a denunciare il furto','prigione',{}],
+['Lasciar perdere e tornare dal babbo, più povero ma più furbo','spiaggia',{}]]},
+cartello:{c:'Capitolo XIII',sc:'campo',h:'Hai imparato a leggere',t:[
+'Il cartello dice: “Qui non cresce niente. Lo dicono tutti tranne chi semina.” Ridi anche tu, amaro. Sai già che dal giudice di Acchiappacitrulli finiscono in prigione i derubati, non i ladri: lo hai letto sul giornale appeso all’osteria.'],
+ch:[['Lasciar perdere e andare dritto al mare, dove ti aspetta il babbo','spiaggia',{}],
+['Scrivere sotto il cartello un avviso per i prossimi citrulli','spiaggia',{},null,'Con un carbone scrivi: “Attenti a una Volpe zoppa e a un Gatto cieco”. Poi vai verso il mare.']]},
+prigione:{c:'Capitolo XIV',sc:'prigione',h:'Il giudice gorilla',t:[
+'Il giudice è un vecchio scimmione con gli occhiali senza vetri. Ascolta tutto, commosso, poi suona il campanello: «Questo povero diavolo è stato derubato: mettetelo in prigione.»',
+'Ci resti quattro mesi. Ti liberano per un’amnistia, ma solo dopo che giuri di essere un malandrino anche tu.'],
+ch:[['Uscire e cercare Geppetto','spiaggia',{}],
+['Passare prima dalla casetta della Fata','spiaggia',{},null,'Della casetta bianca non resta niente. Solo una pietra con scritto che la bambina dai capelli turchini è morta di dolore. Piangi tutta la notte, finché un grande colombo ti chiama dall’alto.'],
+['Vantarti con gli altri carcerati di essere un malandrino famoso','spiaggia',{}]]},
+spiaggia:{c:'Capitolo XV',sc:'mare',h:'La barchetta',t:[
+'Un colombo grande come un tacchino ti porta in volo fino alla riva del mare. Laggiù, su una barchetta piccina, c’è un vecchietto che ti cerca da mesi: Geppetto!',
+'Ti vede, agita il berretto. Poi un’ondata enorme e la barchetta sparisce.'],
+ch:[['Tuffarti senza pensarci','api',{}],
+['Gridare aiuto dalla riva','api',{},null,'Nessuno risponde. Alla fine ti tuffi anche tu.']]},
+api:{c:'Capitolo XVI',sc:'api',h:'L’isola delle Api industriose',t:[
+'Nuoti tutta la notte e approdi su un’isola dove tutti lavorano. Chiedi un soldo di pane e ti rispondono di guadagnartelo. Porti una brocca d’acqua per una buona donna, e la riconosci: è la Fata, cresciuta.',
+'«Se vuoi diventare un bambino vero» ti dice «devi studiare, e lavorare, e non dire bugie.»'],
+ch:[['Prometterlo davvero','scuola2',{}],
+['Prometterlo incrociando le dita dietro la schiena','scuola2',{}]]},
+scuola2:{c:'Capitolo XVII',sc:'api',h:'Lucignolo',t:[
+'Per un anno sei il primo della classe. Domani la Fata farà una festa: diventerai un bambino. Ma stasera il tuo amico Lucignolo ti aspetta sotto un lampione.',
+'«Parto per il Paese dei Balocchi. Lì non ci sono scuole, il giovedì non si fa lezione e ogni settimana ha sei giovedì e una domenica.» In fondo alla strada arriva un carro trainato da ciuchini, guidato da un omino tondo come una palla di burro.'],
+ch:[['Salire sul carro','balocchi',{}],
+['Salutarlo e tornare dalla Fata','notizia',{}]]},
+balocchi:{c:'Capitolo XVIII',sc:'balocchi',h:'Il Paese dei Balocchi',t:[
+'Cinque mesi di giochi, tamburi, cavallucci e niente libri. Una mattina ti svegli con un prurito in testa: ti sono cresciute due orecchie lunghe un palmo. Poi la coda. Poi raglia.',
+'Sei un ciuchino. L’Omino ti vende a un circo; inciampi in un salto e resti zoppo. Il nuovo padrone ti lega una pietra al collo e ti butta in mare per fare un tamburo con la tua pelle.'],
+ch:[['Pensare con tutte le forze alla Fata e al babbo','pescecane',{flag:'ciuco'},null,'Sott’acqua, un branco di pesci mandati dalla Fata mangia la buccia d’asino e ti ritrovi burattino. Il padrone scappa urlando. Nuoti verso il largo, e un’ombra immensa ti inghiotte.'],
+['Lasciarti andare giù, nell’acqua','pescecane',{flag:'ciuco'},null,'I pesci mangiano tutta la buccia d’asino e ti ritrovi burattino, nudo come il legno. Il padrone scappa urlando. E un’ombra immensa ti inghiotte.']]},
+notizia:{c:'Capitolo XVIII',sc:'mare',h:'Brutte notizie',t:[
+'La festa si prepara, ma un delfino arriva alla riva con una notizia: un Pescecane lungo più di un chilometro ha inghiottito una barchetta, con dentro un vecchio che cercava suo figlio.'],
+ch:[['Andare in mare a cercarlo, subito','pescecane',{}],
+['Aspettare la festa e partire domani','pescecane',{},null,'Alla festa non riesci a mangiare un boccone. Prima dell’alba ti butti in mare, col cuore pesante per aver aspettato.']]},
+pescecane:{c:'Capitolo XIX',sc:'pescecane',h:'Nella pancia del Pescecane',t:[
+'È buio come in fondo a un calamaio. Laggiù brilla una lucina. Cammini sulle costole del mostro, scivolando, fino a un tavolino apparecchiato con una candela. E un vecchietto bianco come la neve.',
+'«Babbo mio! Finalmente vi ho ritrovato!»',
+'Il Pescecane dorme a bocca aperta: soffre d’asma. Dalle fauci si vede la luna.'],
+ch:[['Caricarti Geppetto sulle spalle e nuotare fuori','@fine',{}],
+['Uscire da solo e promettere di tornare a prenderlo','soloFin',{}]]},
+/* finali */
+vero:{c:'Finale',sc:'finale',end:'Un ragazzino perbene',t:[
+'Nuoti con Geppetto sulle spalle finché un Tonno, il tuo vecchio amico, vi porta a riva. Per mesi lavori al bindolo per un litro di latte al giorno, e la sera intrecci canestri e leggi.',
+'Una notte sogni la Fata. Al mattino ti guardi nello specchio: non c’è più un burattino. C’è un ragazzino con i capelli castani e gli occhi celesti. Il vecchio burattino è appoggiato a una sedia, con la testa piegata. «Com’ero buffo» pensi.'],ch:[]},
+burattino:{c:'Finale',sc:'mare',end:'Quasi bambino vero!',t:[
+'Porti Geppetto in salvo e vi sistemate in una capanna sulla spiaggia. Lui è salvo, tu sei felice. Ma ogni mattina, davanti allo specchio, il legno è ancora lì.',
+'Hai detto troppe bugie, o hai avuto troppo poco cuore lungo la strada. La Fata ti aspetta ancora: ricomincia, e stavolta prova un’altra strada.'],ch:[]},
+soloFin:{c:'Finale',sc:'mare',end:'Il babbo è rimasto dentro',t:[
+'Esci dal Pescecane un attimo prima che chiuda la bocca. Quando torni con una barca, il mare è liscio e vuoto. Il mostro se n’è andato, con Geppetto dentro.',
+'Resti di legno per sempre, e per sempre solo. La storia non finisce così nel libro: ricomincia, e cambiala.'],ch:[]}
+};
+/* testi brevi per la primaria */
+const SHORT={
+start:['Apri gli occhi: sei un burattino di legno, appena intagliato.','Un vecchietto ti guarda felice. «Ti chiamerò Pinocchio» dice Geppetto. La porta è aperta e la strada ti chiama.'],
+strada:['Scappi per il paese, toc toc toc! Geppetto ti rincorre senza fiato.','Un carabiniere crede che il vecchio ti tratti male e porta in prigione Geppetto. Tu resti solo.'],
+casa:['La casetta è povera e vuota. Da un angolo esce un Grillo parlante, vecchio di cento anni.','«Va’ a scuola, Pinocchio, o finirai male!» ti dice.'],
+fame:['Hai una gran fame. Ti addormenti con i piedi vicino al fuoco… e al mattino sono bruciati!','Geppetto torna, ti rifà i piedi e vende la sua giacca per comprarti un libro di scuola.'],
+mattina:['Vai verso la scuola con il libro sotto il braccio.','Ma in piazza suonano pifferi e tamburi: è arrivato il Teatro dei Burattini! Il biglietto costa quattro soldi, e tu non ne hai.'],
+scuola:['Il maestro ti mette al primo banco. In un giorno impari le lettere, in due le parole!','All’uscita un burattino del teatro ti saluta: «Vieni a trovarci, fratello!»'],
+casasera:['Leggi le prime parole a Geppetto, che si commuove. Ma lui tossisce e trema dal freddo senza giacca.','Si dice che Mangiafuoco, il padrone del teatro, cerchi aiuto. Potresti andarci tu.'],
+teatro:['I burattini ti riconoscono e fanno festa. Ma arriva Mangiafuoco, con una barba nera lunghissima.','Gli manca la legna per l’arrosto. «Buttate nel fuoco Arlecchino!» grida.'],
+monete:['Mangiafuoco starnutisce: è il suo modo di commuoversi! Rinuncia all’arrosto.','Ti regala cinque zecchini d’oro: «Portali al tuo babbo.»'],
+gattovolpe:['Per strada incontri una Volpe zoppa e un Gatto cieco.','«Buongiorno, Pinocchio» dice la Volpe. «Che cos’hai in tasca?»'],
+invito:['«Conosco un campo magico» sussurra la Volpe. «Semini uno zecchino e nasce un albero pieno di zecchini!»','Pensi a Geppetto senza giacca. E a mille monete d’oro.'],
+osteria:['All’osteria il Gatto e la Volpe mangiano tantissimo. Tu quasi niente.','A mezzanotte loro sono già partiti, e il conto tocca pagarlo a te.'],
+assassini:['Il bosco è buio. Due ombre con un sacco in testa saltano fuori: «O la borsa o la vita!»','Una è zoppa. L’altra non ci vede bene…'],
+quercia:['Scappi, ma ti prendono e ti appendono a un grande albero. Tu stringi i denti.','All’alba una bambina dai capelli turchini batte le mani: un falco ti libera e un cane ti porta via in carrozza.'],
+fata:['Ti svegli in un letto bianco. La Fata dai capelli turchini ti porge una medicina.','È amarissima!'],
+becchini:['Entrano quattro conigli neri con una piccola bara.','«Siamo venuti a prenderti!»'],
+fatabugia:['Stai meglio. La Fata si siede vicino a te.','«E le monete d’oro, Pinocchio? Dove sono?»'],
+bugia2:['Senti un pizzicore: il naso si allunga! La Fata ride piano.','«E dove le hai perse, di preciso?»'],
+nasolungo:['Il naso cresce tanto che non passi più dalla porta!','La Fata chiama mille picchi, che te lo accorciano toc toc. «Le bugie si vedono subito» dice.'],
+partenza:['Corri incontro a Geppetto. Ma alla curva ritrovi la Volpe e il Gatto, tutti sorrisi.','«Il campo magico è qui vicino. Sei ancora in tempo!»'],
+campo:['Scavi una buca e ci metti gli zecchini. «Torna fra venti minuti» dice la Volpe.','Torni… e non c’è nessun albero. Non ci sono più nemmeno le monete! Un pappagallo ride su un ramo.'],
+cartello:['Sai leggere, e il cartello dice: «Qui non cresce niente.»','Capisci tutto: la Volpe e il Gatto ti hanno imbrogliato.'],
+prigione:['Vai dal giudice, un vecchio scimmione. Ascolta tutto e poi dice: «È stato derubato? In prigione!»','Resti chiuso per quattro mesi.'],
+spiaggia:['Un grande colombo ti porta in volo fino al mare.','Laggiù, su una barchetta, c’è Geppetto che ti cerca! Arriva un’onda enorme e la barca sparisce.'],
+api:['Nuoti tutta la notte e arrivi su un’isola dove tutti lavorano. Lì ritrovi la Fata, diventata grande.','«Se studi, lavori e non dici bugie» ti dice «diventerai un bambino vero.»'],
+scuola2:['Per un anno sei bravissimo a scuola. Domani diventerai un bambino vero!','Ma il tuo amico Lucignolo ti chiama: «Vieni nel Paese dei Balocchi! Lì si gioca sempre e non c’è scuola.»'],
+balocchi:['Cinque mesi di giochi e niente libri. Poi una mattina ti crescono le orecchie da asino… e la coda!','Sei diventato un ciuchino. Il padrone del circo ti butta in mare.'],
+notizia:['Un delfino porta una brutta notizia: un Pescecane enorme ha inghiottito una barchetta.','Dentro c’era un vecchio che cercava suo figlio.'],
+pescecane:['Dentro il Pescecane è buio come in un calamaio. Laggiù brilla una candela.','Accanto c’è un vecchietto con la barba bianca. «Babbo mio! Ti ho ritrovato!»','Il Pescecane dorme a bocca aperta: è il momento di scappare.'],
+vero:['Nuoti con Geppetto sulle spalle fino alla riva. Per mesi lavori, studi e ti prendi cura di lui.','Una mattina ti guardi allo specchio: non sei più di legno! Sei un bambino vero.'],
+burattino:['Porti Geppetto in salvo e vivete insieme in una casetta sul mare. Lui è felice, e anche tu.','Ma sei ancora di legno: ti manca solo un po’ di strada. La Fata ti sorride: «Riprova, Pinocchio!»'],
+soloFin:['Esci dal Pescecane da solo. Quando torni con una barca, il mostro è sparito, con Geppetto dentro.','Nel libro non finisce così! Riprova, e questa volta porta il babbo con te.']
+};
+const txtOf=k=>(SHORT[k]&&SHORT[k].length)?SHORT[k]:N[k].t;
+/* ---------- Le regole ----------
+   Un solo punteggio: i cuori. Si parte da 3 e bisogna averne 10 alla fine.
+   BUONA: +1 cuore, e il naso si accorcia di un pezzo se era lungo
+   MALE:  -1 cuore
+   BUGIA: -1 cuore, e il naso si allunga di un pezzo
+   NIENTE: nessun effetto
+   Con tutti i cuori pieni il naso è sempre tornato normale.
+   Ogni riga segue l'ordine delle scelte della scena; il terzo valore, se c'è, porta il naso a quella misura. */
+const MAX=10,INIZIO=3,NASOMAX=5,BUONA=1,MALE=-1,NIENTE=0,BUGIA='bugia';
+const ESITI={
+start:[[MALE,'Hai fatto i dispetti al babbo.'],[BUONA,'Hai ringraziato il babbo.']],
+strada:[[NIENTE,'Potevi provare ad aiutare il babbo.'],[BUONA,'Hai provato ad aiutare il babbo.'],[MALE,'Hai fatto il prepotente.']],
+casa:[[BUONA,'Hai ascoltato un buon consiglio.'],[MALE,'Hai tirato un martello al Grillo.'],[BUGIA,'A scuola non ci vai ancora.']],
+fame:[[BUONA,'Hai abbracciato il babbo.'],[NIENTE,'Potevi dire grazie.']],
+mattina:[[BUONA,'Sei andato a scuola.'],[MALE,'Hai venduto il regalo del babbo.'],[BUGIA,'Il libro non te l’ha dato il re.']],
+scuola:[[NIENTE,'A casa il babbo ti aspettava.'],[BUONA,'Hai pensato al babbo.'],[BUGIA,'Non sei il figlio del re.']],
+casasera:[[BUONA,'Vuoi lavorare per aiutare il babbo.'],[BUONA,'Ti sei preso cura del babbo.']],
+teatro:[[BUONA,'Hai difeso un amico con coraggio.'],[BUONA,'Hai chiesto pietà per un amico.'],[BUGIA,'Arlecchino non è di legno marcio.']],
+monete:[[BUONA,'Vuoi portare le monete al babbo.'],[BUONA,'Sei stato generoso.'],[BUGIA,'L’hai inventato per avere più monete.']],
+gattovolpe:[[NIENTE,'Attento: non mostrare i soldi agli sconosciuti.'],[BUGIA,'Le monete le avevi eccome.'],[BUONA,'Hai tirato dritto verso casa.']],
+invito:[[MALE,'Hai scelto i soldi e non il babbo.'],[BUONA,'Hai scelto il babbo e non i soldi.']],
+osteria:[[BUONA,'Hai pagato il conto.'],[BUGIA,'Volevi andartene senza pagare.']],
+assassini:[[BUONA,'Hai difeso le monete del babbo.'],[NIENTE,'Hai avuto paura. Può succedere!'],[BUGIA,'Non le hai date a nessun povero.']],
+quercia:[[NIENTE,'Potevi ringraziare chi ti ha salvato.'],[BUONA,'Hai ringraziato chi ti ha salvato.'],[BUGIA,'Lassù non era un gioco.']],
+fata:[[BUONA,'Hai preso la medicina con coraggio.'],[NIENTE,'Hai fatto i capricci.']],
+becchini:[[NIENTE,'Hai bevuto solo per paura.'],[BUGIA,'Non stavi bene per niente.'],[BUONA,'Hai chiesto scusa alla Fata.']],
+fatabugia:[[BUONA,'Hai detto la verità.'],[BUGIA,'Non hai detto la verità alla Fata.']],
+bugia2:[[BUGIA,'Un’altra bugia alla Fata!'],[BUONA,'Hai confessato la bugia.']],
+nasolungo:[[BUONA,'Hai chiesto scusa.',0],[MALE,'Non hai chiesto scusa.',1]],
+partenza:[[MALE,'Ti sei fidato di due imbroglioni.'],[BUONA,'Non ti sei fatto imbrogliare.'],[MALE,'Hai seguito due imbroglioni.']],
+campo:[[BUONA,'Sai leggere: la scuola ti ha aiutato!'],[NIENTE,'Quel giudice è ingiusto.'],[BUONA,'Hai imparato la lezione.']],
+cartello:[[BUONA,'Hai scelto di tornare dal babbo.'],[BUONA,'Hai avvisato gli altri del pericolo.']],
+prigione:[[BUONA,'Vuoi ritrovare il babbo.'],[BUONA,'Non hai dimenticato la Fata.'],[BUGIA,'Non sei un malandrino famoso.']],
+spiaggia:[[BUONA,'Ti sei tuffato per salvare il babbo.'],[NIENTE,'Nessuno ti ha sentito.']],
+api:[[BUONA,'Hai fatto una promessa sincera.'],[BUGIA,'Hai fatto una promessa finta.']],
+scuola2:[[MALE,'Hai lasciato la scuola e la Fata.'],[BUONA,'Hai mantenuto la promessa.']],
+balocchi:[[BUONA,'Hai pensato a chi ti vuole bene.'],[NIENTE,'Non arrenderti!']],
+notizia:[[BUONA,'Sei partito subito per salvare il babbo.'],[MALE,'Hai fatto aspettare il babbo.']],
+pescecane:[[BUONA,'Hai salvato il babbo!'],[BUGIA,'Hai lasciato solo il babbo.']]
+};
+/* Che cosa succede ai cuori e al naso se scelgo la i-esima risposta */
+function esito(s,i){
+  const [tipo,perche,misura]=ESITI[s.at][i],bugia=tipo===BUGIA,d=bugia?-1:tipo;
+  let naso=s.naso;
+  if(misura!==undefined)naso=Math.min(naso,misura);
+  else if(bugia)naso=Math.min(NASOMAX,naso+1);
+  else if(d>0)naso=Math.max(0,naso-1);
+  const cuori=Math.max(0,Math.min(MAX,s.cuori+d));
+  return {d,bugia,perche,naso,cuori,mosso:cuori!==s.cuori};
+}
+const finale=s=>s.cuori>=MAX?'vero':'burattino';
+const whyEnd=()=>{
+  if(st.at==='soloFin')return 'Ti manca la cosa più importante: porta fuori Geppetto con te.';
+  if(st.at==='vero')return 'Hai riempito tutti i cuori!';
+  const m=MAX-st.cuori;return m===1?'Ti mancava solo 1 cuore!':`Ti mancavano ${m} cuori.`;
+};
+
+/* ---------- Motore ---------- */
+const KEY='pinocchio-save-v4';
+let st;
+const fresh=()=>({at:'start',cuori:INIZIO,naso:0,borsa:0,giro:Math.floor(Math.random()*12),f:{},log:[]});
+const noseW=n=>32+n*26;
+const HT=(c='')=>`<svg class="ht ${c}" viewBox="0 0 24 22" aria-hidden="true"><use href="#hp"/></svg>`;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&N[s.at])return s}catch(e){}return null};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function paint(sc){
+  const d=S[sc];$('s1').setAttribute('stop-color',d.sky[0]);$('s2').setAttribute('stop-color',d.sky[1]);
+  $('ground').setAttribute('fill',d.g);$('props').innerHTML=d.p;
+  const end=st.at==='vero';
+  $('pup').style.display=end?'none':'';$('boy').style.display=end?'':'none';
+  $('pup').setAttribute('transform',sc==='pescecane'?'translate(500 228)':'translate(470 228)');
+  $('nose').setAttribute('width',noseW(st.at==='nasolungo'?NASOMAX+1:st.naso));
+  $('purse').style.display=st.borsa?'':'none';
+  $('shirt').setAttribute('fill',st.f.ciuco?'#8a8f99':'#e2412f');
+  $('mouth').setAttribute('d',st.log.length&&st.log[st.log.length-1].d<0?'M18 22q7 -6 14 0':'M18 18q7 7 14 0');
+}
+function hud(n){
+  $('hearts').innerHTML=Array.from({length:MAX},(_,k)=>HT(k<n?'on':'')).join('');
+  $('hud').classList.toggle('full',n>=MAX);
+  $('hud').setAttribute('aria-label',`Hai ${n} cuori su ${MAX}`);
+}
+/* Il cuore vola dal burattino alla barra, oppure un cuore della barra si svuota */
+async function hudFx(r){
+  const da=st.cuori,a=r.cuori;if(a===da)return;
+  const slot=$('hearts').children[Math.min(da,a)];
+  if(a>da){
+    const p=$('pup').getBoundingClientRect(),q=slot.getBoundingClientRect(),x=p.left+p.width/2,y=p.top+p.height*.45;
+    document.body.insertAdjacentHTML('beforeend',HT('fly'));const f=document.body.lastElementChild;f.classList.remove('ht');
+    f.style.left=x+'px';f.style.top=y+'px';
+    await A(f,[{transform:'scale(.2)',opacity:0},{transform:'translateY(-30px) scale(1.5)',opacity:1,offset:.35},{transform:'translateY(-30px) scale(1.5)',offset:.5},{transform:`translate(${q.left+q.width/2-x}px,${q.top+q.height/2-y}px) scale(.55)`}],1200);
+    f.remove();
+  }
+  hud(a);$('hearts').children[Math.min(da,a)].classList.add(a>da?'gain':'lose');
+}
+const whyRow=l=>{
+  const t=l.d>0?(l.mosso?'+1 cuore':'Cuori pieni!'):l.d<0?(l.bugia?'Bugia!':'')+(l.mosso?' −1 cuore':' Nessun cuore da perdere'):'Nessun cuore';
+  return `<p class="why ${l.d>0?'good':l.d<0?'bad':''}">${l.d?HT():''}<span><b>${t.trim()}${/!$/.test(t)?'':'.'}</b> ${esc(l.why)}</span></p>`};
+function render(note){
+  const n=N[st.at],last=st.log[st.log.length-1];paint(n.sc);hud(st.cuori);
+  $('cap').textContent=n.c;$('title').textContent=n.end||n.h;
+  {const R={I:1,V:5,X:10,L:50},s=(n.c.split(' ')[1]||'I');let ch=0;for(let k=0;k<s.length;k++){const a=R[s[k]]||0,b=R[s[k+1]]||0;ch+=a<b?-a:a}
+   $('progBar').style.width=(n.end?100:Math.round((ch-1)/19*100)+3)+'%';$('progTxt').textContent=n.end?'Fine della storia':`Capitolo ${ch} di 19`}
+  const persi=st.log.filter(l=>l.d<0);
+  $('text').innerHTML=(last&&!n.end?whyRow(last):'')+(note?`<p class="fx">${esc(note)}</p>`:'')+txtOf(st.at).map(p=>`<p>${esc(p)}</p>`).join('')+
+    (n.end?`<p class="fin">${esc(whyEnd())}</p>`:'')+
+    (n.end&&st.at!=='vero'&&persi.length?`<p><b>Dove hai perso cuori:</b></p><ul class="lost">${persi.slice(-3).map(l=>`<li>${esc(l.why)}</li>`).join('')}</ul>`:'');
+  const list=n.ch.map((c,i)=>[c,i]).filter(([c])=>!c[3]||c[3](st));
+  /* le risposte cambiano posto a ogni scena e a ogni partita: premere sempre lo stesso pulsante non basta */
+  for(let k=(st.giro+st.log.length*(1+st.giro%2))%(list.length||1);k>0;k--)list.push(list.shift());
+  $('choices').innerHTML=n.end?`<button class="ch end" type="button" data-r="1"><kbd>1</kbd><span>${st.at==='vero'?'Gioca ancora':'Riprova!'}</span></button>`
+    :list.map(([c,i],k)=>`<button class="ch" type="button" data-i="${i}"><kbd>${k+1}</kbd><span>${esc(c[0])}</span></button>`).join('');
+  const pg=$('page');pg.classList.remove('in');void pg.offsetWidth;pg.classList.add('in');
+}
+function choose(i){
+  const c=N[st.at].ch[i],e=c[2]||{},r=esito(st,i);
+  st.cuori=r.cuori;st.naso=r.naso;
+  if('borsa' in e)st.borsa=e.borsa;
+  if(e.flag)st.f[e.flag]=1;
+  st.log.push({d:r.d,mosso:r.mosso,bugia:r.bugia,why:r.perche});
+  st.at=c[1]==='@fine'?finale(st):c[1];
+  save();render(c[4]);{const sd=document.querySelector('main');if(sd)sd.scrollTop=0}
+}
+/* ---------- Animazioni delle scelte ---------- */
+let FAST=false;const W=new Set();
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const wait=ms=>new Promise(r=>{if(FAST)return r();const f=()=>{clearTimeout(t);W.delete(f);r()};const t=setTimeout(f,ms);W.add(f)});
+const A=(el,kf,d=800,o={})=>{let a;try{a=el.animate(kf,{duration:FAST?1:d,easing:o.e||'ease-in-out',fill:'forwards',delay:FAST?0:(o.del||0),iterations:FAST?1:(o.it||1)})}catch(_){return Promise.resolve()}
+  return a.finished.then(()=>{if(o.keep){try{a.commitStyles();a.cancel()}catch(_){}}}).catch(()=>{})};
+let busy=false;
+function skipAnim(){if(!busy||FAST)return;FAST=true;[...W].forEach(f=>f());document.getAnimations().forEach(a=>{try{a.finish()}catch(_){}})}
+document.addEventListener('pointerdown',()=>{if(busy)skipAnim()});
+function kindOf(c,r){const t=c[0].toLowerCase(),e=c[2]||{};
+  if(c[5])return c[5];
+  if(/tuff|nuot|acqua|mare/.test(t))return 'swim';
+  if(/martell/.test(t))return 'throw';
+  if(/fuoco|buttate me/.test(t))return 'fire';
+  if(/piang|implor/.test(t))return 'tears';
+  if(r.bugia)return 'lie';
+  if(/legg|libro|scuola|scriv|abbecedario/.test(t)&&!/vender/.test(t))return 'book';
+  if(e.borsa===1)return 'coinsIn';
+  if(e.borsa===0)return 'coinsOut';
+  if(/scapp|corr|fuga|dritto|andare|tornare|partire|salire|uscire|cercare|lasciar|entrare|passare/.test(t))return 'run';
+  if(r.d<0)return 'storm';
+  return 'hop';}
+function act(k,r,px){
+  const fx=$('fx'),ac=$('actor'),hx=px+22,hy=234,rnd=n=>Math.round((Math.random()-.5)*n);
+  const add=(x,y,inner)=>{fx.insertAdjacentHTML('beforeend',`<g transform="translate(${x} ${y})"><g>${inner}</g></g>`);return fx.lastElementChild.firstElementChild};
+  const many=(n,f)=>Promise.all(Array.from({length:n},(_,i)=>f(i)));
+  const sacco='<path d="M-5-10q-12 18 -4 26q9 6 18 0q8-9 -4-26Z" fill="#a8693a" stroke="#5a2d16" stroke-width="1.5"/><path d="M-6-9h12" stroke="#ffc83d" stroke-width="3" stroke-linecap="round"/><circle cy="7" r="4.5" fill="#ffc83d"/>';
+  const hop=(n=2,h=34)=>A(ac,Array.from({length:n*2+1},(_,i)=>({transform:`translateY(${i%2?-h:0}px)`})),380*n,{e:'ease-in-out'});
+  switch(k){
+  case 'run':return A(ac,[{transform:'translate(0,0)'},{transform:'translate(-14px,-18px)',offset:.2},{transform:'translate(-8px,0)',offset:.35},{transform:'translate(440px,-10px)'}],950,{e:'ease-in'});
+  case 'swim':return Promise.all([A(ac,[{transform:'translate(0,0)'},{transform:'translate(40px,-90px) rotate(20deg)',offset:.4},{transform:'translate(90px,230px) rotate(160deg)'}],1000,{e:'ease-in'}),
+    many(4,i=>A(add(hx+90,330,`<circle r="${10+i*12}" fill="none" stroke="#bfe7f5" stroke-width="3"/>`),[{transform:'scale(0)',opacity:1},{transform:'scale(2.4)',opacity:0}],700,{del:650+i*90}))]);
+  case 'throw':return Promise.all([A(ac,[{transform:'translateX(0)'},{transform:'translateX(-12px) rotate(6deg)'},{transform:'translateX(0)'}],500),
+    A(add(hx+20,hy+30,'<rect x="-3" y="-18" width="6" height="30" fill="#a8693a"/><rect x="-12" y="-26" width="24" height="10" rx="2" fill="#8a8a8a"/>'),[{transform:'translate(0,0) rotate(0)'},{transform:'translate(80px,-120px) rotate(400deg)',offset:.55},{transform:'translate(150px,38px) rotate(720deg)'}],1000,{e:'ease-out'})]);
+  case 'fire':return Promise.all([hop(1,20),many(4,i=>A(add(px-80+i*34,330,`<path d="M0 0 C-22-20-8-46 0-70 C8-46 22-20 0 0Z" fill="${i%2?'#ff8a2a':'#ffc23a'}"/>`),[{transform:'scaleY(0)',opacity:.6},{transform:'scaleY(1.2)',opacity:1},{transform:'scaleY(.8)',opacity:1},{transform:'scaleY(1.3)',opacity:1},{transform:'scaleY(0)',opacity:0}],1300,{del:i*80}))]);
+  case 'tears':return Promise.all([A(ac,[{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],300,{it:4}),
+    many(6,i=>A(add(px+30+(i%2)*4,hy+2,'<path d="M0 0 C-4 6-4 10 0 10 C4 10 4 6 0 0Z" fill="#6fc3f0"/>'),[{transform:'translate(0,0)',opacity:1},{transform:`translate(${8+i*3}px,90px)`,opacity:0}],600,{del:i*180,e:'ease-in'}))]);
+  case 'lie':{const nose=$('nose'),w=noseW(r.naso);
+    return Promise.all([A(ac,[{transform:'rotate(0)'},{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],500,{it:2}),
+      wait(250).then(()=>{nose.setAttribute('width',w)}),
+      A(add(px+26+w,hy-10,'<path d="M0-14 L3-3 L14 0 L3 3 L0 14 L-3 3 L-14 0 L-3-3Z" fill="#ffd34a"/>'),[{transform:'scale(0) rotate(0)'},{transform:'scale(1.4) rotate(90deg)',offset:.5},{transform:'scale(0) rotate(180deg)'}],900,{del:700}),wait(1100)])}
+  case 'book':return Promise.all([hop(1,14),
+    A(add(hx,hy-70,'<path d="M0 0 L-26-6 V18 L0 24Z" fill="#fff6e0" stroke="#7a1730" stroke-width="2"/><path d="M0 0 L26-6 V18 L0 24Z" fill="#fff" stroke="#7a1730" stroke-width="2"/>'),[{transform:'scale(0)'},{transform:'scale(1.2)',offset:.3},{transform:'scale(1)',offset:.8},{transform:'scale(1)',opacity:0}],1500),
+    many(3,i=>A(add(hx-20+i*20,hy-76,`<text font-family="Caprasimo,serif" font-size="20" fill="#0f8f95" text-anchor="middle">${'ABC'[i]}</text>`),[{transform:'translateY(0)',opacity:0},{transform:'translateY(-40px)',opacity:1,offset:.5},{transform:'translateY(-80px)',opacity:0}],900,{del:350+i*170}))]);
+  case 'coinsIn':return A(add(hx+24,hy+44,sacco),[{transform:'translateY(-170px)',opacity:0},{transform:'translateY(0)',opacity:1,offset:.6},{transform:'translateY(-10px)',offset:.8},{transform:'translateY(0)'}],1000);
+  case 'coinsOut':$('purse').style.display='none';return A(add(hx+24,hy+44,sacco),[{transform:'translate(0,0)',opacity:1},{transform:'translate(-240px,-60px) rotate(-90deg)',opacity:0}],1000,{e:'ease-in'});
+  case 'storm':return Promise.all([A(add(hx,hy-80,'<ellipse rx="36" ry="16" fill="#6b6f7a"/><ellipse cx="-18" cy="-8" rx="18" ry="14" fill="#7b808b"/><ellipse cx="16" cy="-10" rx="20" ry="15" fill="#7b808b"/><path d="M-4 12 L-12 32 L0 30 L-6 48" stroke="#ffd34a" stroke-width="4" fill="none" class="bolt"/>'),[{opacity:0,transform:'translateY(-20px)'},{opacity:1,transform:'translateY(0)',offset:.25},{opacity:1,transform:'translateX(-4px)',offset:.6},{opacity:1,transform:'translateX(4px)',offset:.8},{opacity:0}],1300),
+    A(ac,[{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],250,{it:3,del:500})]);
+  default:return hop(2,30);}
+}
+async function play(i,btn){
+  if(busy)return;const c=N[st.at].ch[i],st0=st,r=esito(st,i);
+  if(RM.matches){choose(i);scrollTo(0,0);return}
+  busy=true;document.body.classList.add('busy');btn.classList.add('pick');
+  try{speechSynthesis.cancel();$('say').classList.remove('on')}catch(_){}
+  {const w=document.createElement('span'),b=(ok,t)=>`<b class="pop ${ok?'good':'bad'}">${t}</b>`;w.className='bpops';
+   if(r.mosso)w.insertAdjacentHTML('beforeend',b(r.d>0,`${HT()}${r.d>0?'+1':'−1'}`));
+   if(r.naso!==st.naso)w.insertAdjacentHTML('beforeend',b(r.naso<st.naso,r.naso>st.naso?'naso più lungo':'naso più corto'));
+   if(w.children.length)btn.appendChild(w)}
+  document.body.classList.add('acting');await wait(300);
+  const ac=$('actor'),cL=$('cL'),cR=$('cR');
+  try{
+    if(scrollY>40){scrollTo({top:0,behavior:'smooth'});await wait(500)}
+    const k=kindOf(c,r);
+    if(r.naso<st.naso)$('nose').setAttribute('width',noseW(r.naso));
+    const px=N[st.at].sc==='pescecane'?500:470;
+    const jobs=[hudFx(r),act(k,r,px)];
+    await Promise.all(jobs);await wait(120);
+    await Promise.all([A(cL,[{transform:'translateX(-420px)'},{transform:'translateX(0)'}],420,{e:'ease-in',keep:1}),A(cR,[{transform:'translateX(420px)'},{transform:'translateX(0)'}],420,{e:'ease-in',keep:1})]);
+    if(st!==st0)return;
+    choose(i);document.body.classList.remove('acting');$('fx').innerHTML='';
+    ac.getAnimations().forEach(a=>a.cancel());
+    const from=k==='run'?'translate(-520px,0)':k==='swim'?'translate(0,200px)':'translate(0,0)';
+    ac.style.transform=from;
+    await wait(150);
+    await Promise.all([A(cL,[{transform:'translateX(0)'},{transform:'translateX(-420px)'}],650,{e:'ease-out',keep:1}),A(cR,[{transform:'translateX(0)'},{transform:'translateX(420px)'}],650,{e:'ease-out',keep:1}),
+      A(ac,[{transform:from},{transform:'translate(0,0)'}],800,{e:'cubic-bezier(.2,.9,.3,1.15)',del:200})]);
+  }finally{
+    ac.getAnimations().forEach(a=>a.cancel());ac.style.transform='';$('fx').innerHTML='';
+    cL.style.transform='translateX(-420px)';cR.style.transform='translateX(420px)';
+    busy=false;FAST=false;document.body.classList.remove('busy','acting');
+  }
+}
+function restart(){try{speechSynthesis.cancel();$('say').classList.remove('on')}catch(_){}
+  try{document.getAnimations().forEach(a=>{try{a.cancel()}catch(_){}})}catch(_){}
+  busy=false;FAST=false;document.body.classList.remove('busy','acting');$('fx').innerHTML='';document.querySelectorAll('.fly').forEach(f=>f.remove());
+  $('actor').style.transform='';$('cL').style.transform='translateX(-420px)';$('cR').style.transform='translateX(420px)';
+  st=fresh();save();render();const sd=document.querySelector('main');if(sd)sd.scrollTop=0}
+let lastFocus=null;
+function openHelp(){lastFocus=document.activeElement;$('ov').hidden=false;$('hClose').focus({preventScroll:true});document.querySelector('.box').scrollTop=0}
+function closeHelp(){$('ov').hidden=true;try{localStorage.setItem('pinocchio-help','1')}catch(_){}if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$('help').addEventListener('click',openHelp);$('hClose').addEventListener('click',closeHelp);
+$('ov').addEventListener('click',ev=>{if(ev.target.id==='ov')closeHelp()});
+$('choices').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||busy)return;b.dataset.r?(restart(),scrollTo(0,0)):play(+b.dataset.i,b)});
+$('restart').addEventListener('click',()=>{if(!st.log.length&&!busy){restart();return}$('rv').hidden=false;$('rvNo').focus({preventScroll:true})});
+$('rvNo').addEventListener('click',()=>{$('rv').hidden=true;$('restart').focus()});
+$('rvYes').addEventListener('click',()=>{$('rv').hidden=true;restart()});
+$('rv').addEventListener('click',ev=>{if(ev.target.id==='rv')$('rv').hidden=true});
+const say=$('say');
+if(!('speechSynthesis' in window))say.hidden=true;
+say.addEventListener('click',()=>{try{const s=speechSynthesis;if(s.speaking){s.cancel();say.classList.remove('on');return}
+  const n=N[st.at],parts=[n.end||n.h,...[...$('text').querySelectorAll('p,li')].map(x=>x.textContent)];
+  [...$('choices').querySelectorAll('.ch span')].forEach((x,i)=>parts.push(n.end?x.textContent:`Scelta ${i+1}: ${x.textContent}`));
+  const u=new SpeechSynthesisUtterance(parts.join('. '));u.lang='it-IT';u.rate=.95;
+  const v=s.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;
+  u.onend=u.onerror=()=>say.classList.remove('on');say.classList.add('on');s.speak(u)}catch(_){}});
+document.addEventListener('keydown',ev=>{if(!$('rv').hidden){if(ev.key==='Escape')$('rv').hidden=true;return}if(!$('ov').hidden){if(ev.key==='Escape')closeHelp();return}if(busy){skipAnim();return}const k=+ev.key;if(!k)return;const bs=$('choices').querySelectorAll('button');if(bs[k-1])bs[k-1].click()});
+st=load()||fresh();render();
+const svgEl=$('svg');
+const fit=()=>{const r=svgEl.getBoundingClientRect();if(!r.width||!r.height)return;const a=r.width/r.height;
+  const mb=document.querySelector('main').getBoundingClientRect().bottom;
+  const f=matchMedia('(min-width:761px) and (max-height:500px)').matches?0:Math.min(.8,Math.max(0,(mb-r.top+6)/r.height));
+  let H=Math.min(1100,Math.max(300,250/(1-f))),y0=400-H,W=H*a;if(W>800){W=800;H=800/a;y0=400-H}
+  const x0=Math.max(0,Math.min(800-W,520-W/2));
+  svgEl.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`)};
+const fitObs=new ResizeObserver(fit);fitObs.observe(svgEl);fitObs.observe(document.querySelector('main'));fit();
+let seen=null;try{seen=localStorage.getItem('pinocchio-help')}catch(_){}
+if(!seen&&!st.log.length)openHelp();
+}
+</script>
+<script src="../../casa.js"></script>
+</body>
+</html>

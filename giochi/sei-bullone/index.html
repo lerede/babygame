@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sei Bullone</title>
+<meta name="claude:search" content="Gioco a scelte in italiano per bambini della scuola primaria, ambientato nello spazio. Si è Bullone, un robottino che vuole diventare Capitano delle Stelle: si leggono scene illustrate su pianeti, comete e buchi neri e si sceglie che cosa fare. Le buone azioni accendono le stelle, le bugie allungano l'antenna. Avventura testuale, storia interattiva a bivi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Una sola tavolozza, di notte e di giorno: lo scafo petrolio, il robot corallo, le stelle gialle */
+:root{color-scheme:light;
+--hull:#0f4c5c;--deep:#0a3440;--ink:#12303a;--soft:#4d6870;--paper:#fff;--line:#c4d9dc;
+--coral:#ff6b4a;--sun:#ffcf3f;--ok:#1d7a4c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;
+ height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:700;margin:0;line-height:1.08}
+
+/* ---------- Plancia in alto ---------- */
+header{background:var(--hull);color:#fff;padding:8px max(3vw,14px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:28px}
+.hud{display:flex;align-items:center;gap:8px;flex:none}
+.stars{display:flex;gap:2px}
+.st{width:27px;height:27px;display:block;overflow:visible;fill:#ffffff1c;stroke:#ffffff9c;stroke-width:1.6;stroke-linejoin:round}
+.st.on{fill:var(--sun);stroke:#fff}
+.face{width:38px;height:36px;flex:none}
+.goal{filter:grayscale(1);opacity:.55}
+.full .goal{filter:none;opacity:1;animation:joy .6s ease 3}
+.st.gain{animation:gain .6s ease}.st.lose{animation:lose .7s ease}
+.fly{position:fixed;z-index:40;width:44px;height:44px;margin:-22px 0 0 -22px;fill:var(--sun);stroke:#fff;stroke-width:1.4;pointer-events:none}
+.hbtns{display:flex;gap:8px}
+.hbtn{background:transparent;color:#fff;border:2px solid #ffffffa8;border-radius:12px;font-weight:800;font-size:15px;min-height:44px;padding:6px 14px}
+.hbtn:hover{background:#ffffff22}
+.sm{display:none}
+.prog{display:flex;align-items:center;gap:10px;padding:4px max(3vw,14px) 6px;background:var(--hull);color:#dff0f1;font-weight:700;font-size:13px}
+.prog span{white-space:nowrap}
+.bar{flex:1;height:8px;border-radius:9px;background:#ffffff2e;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--coral);transition:width .8s}
+
+/* ---------- Oblo con la scena ---------- */
+.stage{grid-row:3;grid-column:1;position:relative;overflow:hidden;background:#0a2433;min-height:0}
+.stage svg{display:block;width:100%;height:100%}
+.door{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(90deg,#2c7183,#1b5a6b);pointer-events:none}
+.door::before{content:"";position:absolute;inset:0 0 0 auto;width:26px;background:repeating-linear-gradient(-45deg,#ffcf3f 0 16px,#12303a 16px 32px)}
+.door::after{content:"";position:absolute;top:50%;right:58px;width:min(18vw,120px);aspect-ratio:1;translate:0 -50%;border-radius:50%;border:10px solid #0f4c5c;background:#0a2433}
+#dL{left:0;transform:translateX(-102%)}
+#dR{right:0;transform:translateX(102%);background:linear-gradient(90deg,#1b5a6b,#2c7183)}
+#dR::before{inset:0 auto 0 0}#dR::after{right:auto;left:58px}
+#fx g g{transform-box:fill-box;transform-origin:center}
+#actor{transform-box:fill-box;transform-origin:50% 100%}
+#antenna{transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+.bob{animation:bob 2.6s ease-in-out infinite alternate}
+.blink{animation:blink 4.5s infinite}
+@keyframes bob{to{transform:translateY(-9px)}}
+@keyframes blink{0%,94%,100%{opacity:1}96%,98%{opacity:0}}
+
+/* ---------- Fumetto ---------- */
+main{grid-row:3;grid-column:1;align-self:start;justify-self:center;z-index:5;width:calc(100% - 20px);max-width:680px;max-height:56%;overflow-y:auto;overscroll-behavior:contain;margin:10px;padding:12px 16px;background:var(--paper);border-radius:20px;box-shadow:0 6px 0 #0a24336b;transition:opacity .3s,transform .3s}
+.acting main{opacity:0;transform:translateY(-10px) scale(.97);pointer-events:none}
+main h2{font-size:clamp(20px,2.4vw,26px);color:var(--hull);margin:0 0 6px}
+main p{margin:0 0 8px}main p:last-child{margin:0}
+.in{animation:rise .5s ease both}
+.note{color:var(--soft);font-style:italic}
+.why{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:12px;font-weight:700;font-size:16px;background:#e6eef0}
+.why b{white-space:nowrap}
+.why .st{flex:none;width:22px;height:22px;fill:none;stroke:var(--soft)}
+.why.good{background:#ffefb8}.why.good .st{fill:#f0a800;stroke:none}
+.why.bad{background:#ffddd4}.why.bad .st{stroke:#a3311a}
+.fin{font-weight:800;color:var(--ok)}
+.lost{margin:4px 0 0;padding-left:20px}
+.say{float:right;width:44px;height:44px;margin:-4px -6px 4px 10px;border-radius:50%;border:0;background:var(--sun);display:grid;place-items:center;padding:0}
+.say.on{background:var(--ok);color:#fff}
+
+/* ---------- Scelte ---------- */
+#choices{grid-row:4;grid-column:1;padding:12px max(3vw,12px) 14px;background:var(--hull);display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.ch{position:relative;display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:#fff;border:3px solid #fff;border-radius:16px;box-shadow:0 4px 0 var(--deep);padding:7px 12px;min-height:50px;font-size:16px;line-height:1.3;font-weight:700}
+.ch kbd{flex:none;font:700 15px Fredoka,Nunito,sans-serif;background:var(--hull);color:#fff;border-radius:9px;width:28px;height:28px;display:grid;place-items:center}
+@media(hover:hover){.ch:hover{border-color:var(--sun)}}
+.ch.pick{border-color:var(--sun);transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.ch.end{background:var(--sun);border-color:var(--sun)}
+.busy .ch{pointer-events:none}.busy .ch:not(.pick){opacity:.4}
+.pops{position:absolute;right:8px;top:-12px;display:flex;gap:6px;pointer-events:none}
+.pops b{display:flex;align-items:center;gap:4px;font-size:15px;padding:2px 10px;border-radius:99px;background:var(--sun);animation:pop 1.7s ease both}
+.pops b.bad{background:#ffb09e}.pops .st{width:17px;height:17px;fill:var(--ink);stroke:none}
+
+/* ---------- Finestre ---------- */
+.ov{position:fixed;inset:0;z-index:50;background:#0a2433cc;display:grid;place-items:center;padding:14px;overflow-y:auto}
+.box{background:#fff;border-radius:22px;max-width:560px;width:100%;padding:clamp(18px,4vw,30px);max-height:calc(100dvh - 28px);overflow-y:auto}
+.box h2{font-size:clamp(28px,5vw,36px);color:var(--hull);margin:0 0 10px}
+.box p{margin:0 0 10px;font-size:16px}
+.rule{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:center;border-top:2px solid var(--line);padding:9px 0}
+.rule p{margin:0}
+.ric{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800}
+.box .st{width:36px;height:36px;fill:none;stroke:var(--soft)}.box .st.on{fill:#f7b500;stroke:none}
+.ant{width:42px;height:46px}
+.box .sub{color:var(--soft);font-size:15px;border-top:2px solid var(--line);padding-top:10px}
+.go{width:100%;font-weight:800;font-size:18px;background:var(--coral);color:var(--ink);border:0;border-radius:16px;min-height:52px}
+#ov .go{position:sticky;bottom:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.go.alt{background:#fff;border:2px solid var(--hull)}
+
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes joy{50%{transform:scale(1.25)}}
+@keyframes gain{0%{transform:scale(.3)}55%{transform:scale(1.6)}}
+@keyframes lose{0%,50%{fill:#ffcf3f}25%{transform:rotate(-16deg) scale(1.3)}50%{transform:rotate(16deg) scale(1.3)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.2);opacity:1}35%{transform:none}85%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
+
+@media(max-width:1000px){.lg{display:none}.sm{display:inline}.hbtn{width:44px;padding:0;font-size:20px}}
+@media(max-width:760px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:6px 12px 4px}
+ h1{font-size:23px}
+ .hud{grid-column:1/-1;grid-row:2;justify-content:center;gap:5px}
+ .st{width:25px;height:25px}.face{width:32px;height:30px}
+ .prog{padding:2px 12px 6px}
+ main{margin:8px;width:calc(100% - 16px);padding:9px 13px 10px;max-height:64%;font-size:16px;line-height:1.38}
+ #choices{padding:9px 10px 11px;gap:8px}
+ .ch{min-height:46px;padding:5px 10px}
+}
+@media(max-width:760px) and (max-height:700px){main{max-height:74%;font-size:15px;line-height:1.32;padding:7px 11px 8px}main p{margin:0 0 5px}.why{font-size:15px;padding:3px 8px}main h2{font-size:19px;margin-bottom:3px}.ch{font-size:15px}}
+@media(max-width:760px) and (max-height:600px){header{grid-template-columns:auto minmax(0,1fr) auto}.hud{grid-column:2;grid-row:1}.st{width:19px;height:19px}.face{display:none}}
+@media(min-width:561px) and (max-height:500px){header{display:flex;padding:2px 12px}.hbtn{min-height:40px}main{max-width:50%;justify-self:start;max-height:calc(100% - 12px);margin:6px 10px;padding:6px 12px;font-size:15px;line-height:1.3}main h2{font-size:18px}main p{margin:0 0 4px}#choices{padding:6px 10px 8px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.ch{font-size:14px;min-height:44px;padding:3px 8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="star" d="M12 1.8L15.1 8.3L22.2 9.2L17 14.1L18.3 21.2L12 17.7L5.7 21.2L7 14.1L1.8 9.2L8.9 8.3Z"/>
+</defs></svg>
+
+<header>
+  <h1>Sei Bullone</h1>
+  <div class="hud" id="hud" role="img" aria-label="Stelle">
+    <svg class="face" viewBox="0 0 44 40" aria-hidden="true"><path d="M22 10V3" stroke="#fff" stroke-width="3"/><circle cx="22" cy="4" r="3.5" fill="#ffcf3f"/><rect x="3" y="9" width="38" height="29" rx="11" fill="#fff"/><rect x="8" y="15" width="28" height="17" rx="7" fill="#12303a"/><circle cx="17" cy="22" r="3" fill="#7ff0e0"/><circle cx="27" cy="22" r="3" fill="#7ff0e0"/></svg>
+    <span class="stars" id="stars"></span>
+    <svg class="face goal" viewBox="0 0 44 40" aria-hidden="true"><path d="M5 20C5 6 39 6 39 20L36 27H8Z" fill="#fff"/><path d="M8 25H36L38 32Q22 38 6 32Z" fill="#12303a"/><path d="M8 24H36" stroke="#ff6b4a" stroke-width="4"/><use href="#star" transform="translate(14.5 7) scale(.62)" fill="#ffcf3f"/></svg>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" id="help" type="button" aria-label="Come si gioca"><span class="lg">Come si gioca</span><span class="sm" aria-hidden="true">?</span></button>
+    <button class="hbtn" id="restart" type="button" aria-label="Ricomincia"><span class="lg">Ricomincia</span><span class="sm" aria-hidden="true">↺</span></button>
+  </div>
+</header>
+<div class="prog"><span id="progTxt"></span><div class="bar"><i id="progBar"></i></div></div>
+
+<div class="stage" aria-hidden="true">
+<svg id="svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset=".45"/><stop id="s2" offset="1"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff2b8" stop-opacity=".95"/><stop offset="1" stop-color="#fff2b8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shell" x1="0" x2="1"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#c3d9dc"/></linearGradient>
+    <linearGradient id="body" x1="0" x2="1"><stop offset=".45" stop-color="#ff7a59"/><stop offset="1" stop-color="#d9482a"/></linearGradient>
+  </defs>
+  <rect y="-900" width="800" height="1300" fill="url(#sky)"/>
+  <g id="props"></g>
+  <g id="actor"><g transform="translate(446 218) scale(1.1)">
+    <ellipse id="shadow" cx="22" cy="105" rx="32" ry="5" fill="#000" opacity=".25"/>
+    <g id="antenna"><rect x="19.5" y="-26" width="5" height="78" rx="2" fill="#8fa9ae"/><circle id="bulb" cx="22" cy="-31" r="7" fill="#ffcf3f"/><circle cx="20" cy="-33" r="2" fill="#fff"/></g>
+    <rect x="-9" y="42" width="62" height="32" rx="9" fill="#2c7183"/>
+    <g id="flame" opacity="0"><path d="M-7 74q-4 18 6 32q9-14 5-32Z" fill="#ffcf3f"/><path d="M41 74q-4 18 5 32q10-14 6-32Z" fill="#ffcf3f"/></g>
+    <rect x="7" y="76" width="10" height="20" fill="#8fa9ae"/><rect x="27" y="76" width="10" height="20" fill="#7a959b"/>
+    <path d="M0 104q0-13 11-13q10 0 10 13Z" fill="#12303a"/><path d="M23 104q0-13 11-13q11 0 11 13Z" fill="#12303a"/>
+    <rect id="tummy" x="1" y="35" width="42" height="46" rx="14" fill="url(#body)"/>
+    <circle cx="22" cy="57" r="11" fill="#fff" opacity=".92"/><path id="chest" d="M22 49L24.3 54L29.7 54.6L25.7 58.3L26.8 63.6L22 61L17.2 63.6L18.3 58.3L14.3 54.6L19.7 54Z" fill="#c4d9dc"/>
+    <path d="M0 48q-14 4-13 20" stroke="#8fa9ae" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="-13" cy="71" r="6.5" fill="#fff"/>
+    <path d="M44 48q14 4 13 20" stroke="#7a959b" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="57" cy="71" r="6.5" fill="#dfeaec"/>
+    <rect x="-15" y="-9" width="10" height="20" rx="4" fill="#ff6b4a"/><rect x="49" y="-9" width="10" height="20" rx="4" fill="#d9482a"/>
+    <rect x="-10" y="-28" width="64" height="58" rx="21" fill="url(#shell)"/>
+    <rect x="-3" y="-17" width="50" height="36" rx="13" fill="#12303a"/><path d="M4-12q10-4 20-3" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>
+    <g class="blink"><ellipse cx="11" cy="-3" rx="5" ry="6.5" fill="#7ff0e0"/><ellipse cx="33" cy="-3" rx="5" ry="6.5" fill="#7ff0e0"/><circle cx="12.6" cy="-5.6" r="1.8" fill="#fff"/><circle cx="34.6" cy="-5.6" r="1.8" fill="#fff"/></g>
+    <path id="mouth" d="M15 8q7 7 14 0" stroke="#7ff0e0" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <g id="moss" style="display:none" fill="#b0672f"><path d="M-9-10q12 8 4 18q-6 0-5-8Z"/><path d="M30 78q0-14 12-16v8q-2 8-12 8Z"/><circle cx="45" cy="21" r="5"/></g>
+    <g id="purse" style="display:none"><path d="M57 72q-14 14-8 24q9 7 18 0q6-10-6-24Z" fill="#7b4bb0"/><path d="M53 74h10" stroke="#ffcf3f" stroke-width="4" stroke-linecap="round"/><path d="M60 82a6 6 0 1 0 4 9a5 5 0 0 1-4-9Z" fill="#ffcf3f"/></g>
+    <g id="hat" style="display:none"><path d="M-12-24C-20-58 64-58 56-24Z" fill="#fff"/><path d="M28-50C52-49 60-38 56-24H34Z" fill="#c3d9dc"/><path d="M-12-27Q22-37 56-27L60-15Q22-28-16-15Z" fill="#12303a"/><path d="M-12-28Q22-38 56-28" stroke="#ff6b4a" stroke-width="5" fill="none"/><use href="#star" transform="translate(10 -56)" fill="#ffcf3f"/></g>
+  </g></g>
+  <g id="fx"></g>
+</svg>
+<div class="door" id="dL"></div><div class="door" id="dR"></div>
+</div>
+
+<main id="main"><article id="page" aria-live="polite">
+  <button class="say" id="say" type="button" aria-label="Leggi ad alta voce"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  <h2 id="title"></h2><div id="text"></div>
+</article></main>
+<div id="choices"></div>
+
+<div class="ov" id="rv" hidden role="dialog" aria-modal="true" aria-labelledby="rvT"><div class="box">
+  <h2 id="rvT">Ricominciare?</h2><p>La storia riparte dal capitolo 1 e torni ad avere 3 stelle.</p>
+  <div class="two"><button class="go alt" id="rvNo" type="button">No, continuo</button><button class="go" id="rvYes" type="button">Sì, ricomincia</button></div>
+</div></div>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT"><div class="box">
+  <h2 id="ovT">Come si gioca</h2>
+  <p>Sei Bullone, un robottino. Vuoi diventare un vero Capitano delle Stelle? <b>Accendi tutte le 10 stelle</b> prima della fine del viaggio!</p>
+  <div class="rule"><span class="ric"><svg class="st on" viewBox="0 0 24 24"><use href="#star"/></svg>+1</span><p><b>Fai una cosa buona</b>: accendi una stella. Se l’antenna è lunga, si accorcia un po’.</p></div>
+  <div class="rule"><span class="ric"><svg class="st" viewBox="0 0 24 24"><use href="#star"/></svg>−1</span><p><b>Fai una cosa cattiva</b>: si spegne una stella.</p></div>
+  <div class="rule"><span class="ric"><svg class="ant" viewBox="0 0 44 48"><path d="M22 28V6" stroke="#8fa9ae" stroke-width="4"/><circle cx="22" cy="6" r="5" fill="#ff6b4a"/><rect x="4" y="22" width="36" height="25" rx="10" fill="#c4d9dc"/><rect x="9" y="27" width="26" height="15" rx="6" fill="#12303a"/><circle cx="17" cy="34" r="2.6" fill="#7ff0e0"/><circle cx="27" cy="34" r="2.6" fill="#7ff0e0"/></svg>−1</span><p><b>Dici una bugia</b>: si spegne una stella e l’antenna si allunga!</p></div>
+  <p class="sub">Parti con 3 stelle. Tocca una scelta per andare avanti: il gioco ti dice sempre perché hai acceso o spento una stella. Il pulsante giallo legge la storia ad alta voce. La partita si salva da sola.</p>
+  <button class="go" id="ovGo" type="button">Si parte!</button>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* ================= I DISEGNI ================= */
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const at=(x,y,s,inner,cls='')=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}">${inner}</g></g>`;
+const cielo=(c='#fff')=>rep(90,i=>`<circle cx="${(i*137.5)%800}" cy="${(i*211)%1150-860}" r="${i%7?1.5:3}" fill="${c}" opacity="${i%3?.55:.95}"/>`);
+const suolo=(c,c2,y=326)=>`<path d="M0 ${y+18}Q400 ${y-16} 800 ${y+18}V410H0Z" fill="${c}"/><path d="M0 ${y+40}Q300 ${y+14} 800 ${y+52}V410H0Z" fill="${c2}"/>`;
+const crateri=c=>[[250,350,34],[600,346,26],[700,368,40],[380,376,30],[90,366,38]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.24}" fill="${c}"/>`).join('');
+const pianeta=(x,y,r,c,c2,anello='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><path d="M${x+r*.5} ${y-r*.866}A${r} ${r} 0 1 1 ${x-r*.7} ${y+r*.714}A${r*1.25} ${r*1.25} 0 0 0 ${x+r*.5} ${y-r*.866}Z" fill="${c2}"/>${anello?`<path d="M${x-r*.96} ${y+r*.2}C${x-r*2.4} ${y+r} ${x+r*2.3} ${y-r*.1} ${x+r*.97} ${y-r*.18}" fill="none" stroke="${anello}" stroke-width="${r*.17}" stroke-linecap="round"/>`:''}`;
+const sasso=(x,y,s,c='#8b7f8f',c2='#63586c')=>at(x,y,s,`<path d="M-40-6L-22-32L10-36L38-14L34 18L8 34L-28 24Z" fill="${c}"/><path d="M38-14L34 18L8 34L-28 24Q14 16 20-32Z" fill="${c2}"/><circle cx="-14" cy="-8" r="7" fill="${c2}"/>`,'bob');
+const razzo=(x,y,s,c='#ff6b4a',r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-22 40L-42 66L-20 60Z M22 40L42 66L20 60Z" fill="${c}"/><path d="M0-80C34-46 32 24 20 60H-20C-32 24-34-46 0-80Z" fill="#fff"/><path d="M0-80C34-46 32 24 20 60H4C16 10 16-46 0-80Z" fill="#c3d9dc"/><path d="M0-80C12-68 20-54 24-38H-24C-20-54-12-68 0-80Z" fill="${c}"/><circle cy="-8" r="13" fill="#12303a"/><circle cy="-8" r="9" fill="#6fd3e6"/></g>`;
+/* i personaggi hanno i piedi a y=0 */
+const nonna=(x,y=334,s=1.12)=>at(x,y,s,`<ellipse cy="1" rx="30" ry="5" fill="#000" opacity=".22"/><path d="M-13-24V-4M12-24V-4" stroke="#0f4c5c" stroke-width="13"/><path d="M-24 0q0-10 12-10q8 0 8 10ZM4 0q0-10 9-10q12 0 12 10Z" fill="#12303a"/><path d="M-25-20C-28-60-18-74 0-74S28-60 25-20Z" fill="#2a9d8f"/><path d="M6-73C22-70 27-56 25-20H8Z" fill="#1d7a70"/><path d="M-22-62q-14 14-10 28M22-62q14 12 12 28" stroke="#f3b13c" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="-32" cy="-31" r="6" fill="#e9b792"/><circle cx="34" cy="-31" r="6" fill="#e9b792"/><path d="M34-34l8-20" stroke="#6b7f85" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="-58" r="7" fill="none" stroke="#6b7f85" stroke-width="5" stroke-dasharray="33 11"/><circle cx="4" cy="-124" r="13" fill="#e8edf0"/><circle cy="-94" r="24" fill="#f0c3a0"/><path d="M-25-90C-28-124 28-126 25-90C18-104 4-110-8-108C-16-106-22-100-25-90Z" fill="#e8edf0"/><circle cx="-10" cy="-92" r="8" fill="#fff" stroke="#12303a" stroke-width="2.5"/><circle cx="10" cy="-92" r="8" fill="#fff" stroke="#12303a" stroke-width="2.5"/><path d="M-2-92h4" stroke="#12303a" stroke-width="2.5"/><circle cx="-9" cy="-91" r="3" fill="#12303a"/><circle cx="11" cy="-91" r="3" fill="#12303a"/><path d="M-8-79q8 8 16 0" stroke="#8c3b2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+const lia=(x,y,s=1)=>at(x,y,s,`<circle r="44" fill="url(#glow)"/><ellipse cx="-13" cy="-11" rx="15" ry="7" transform="rotate(35 -13 -11)" fill="#d8f5fa" opacity=".9"/><ellipse cx="13" cy="-11" rx="15" ry="7" transform="rotate(-35 13 -11)" fill="#d8f5fa" opacity=".9"/><ellipse cy="8" rx="10" ry="14" fill="#ffcf3f"/><circle cy="-8" r="10" fill="#12303a"/><circle cx="-4" cy="-9" r="3" fill="#fff"/><circle cx="4" cy="-9" r="3" fill="#fff"/>`,'bob');
+const polpo=(x,y=334,s=1.15)=>at(x,y,s,`<g fill="none" stroke="#b03f7d" stroke-width="11" stroke-linecap="round"><path d="M-22-34Q-30-4-50-6M-9-30Q-8 0-22 0M9-30Q8 0 22 0M22-34Q30-4 50-6M-26-46Q-52-44-54-70M26-46Q52-44 54-70"/></g><rect x="-58" y="-88" width="6" height="18" fill="#fff"/><rect x="51" y="-88" width="6" height="18" fill="#ffcf3f"/><path d="M-32-34C-44-116 44-116 32-34Q0-20-32-34Z" fill="#e0609f"/><path d="M8-96C40-90 38-60 32-34Q20-28 10-27Q28-60 8-96Z" fill="#c04885"/><circle cx="-11" cy="-62" r="9" fill="#fff"/><circle cx="11" cy="-62" r="9" fill="#fff"/><circle cx="-10" cy="-61" r="4" fill="#12303a"/><circle cx="12" cy="-61" r="4" fill="#12303a"/><path d="M-20-62h-6M20-62h6M-2-62h4" stroke="#12303a" stroke-width="2.5"/><path d="M-9-45q9 9 18 0" stroke="#12303a" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+const dado=(x,y=334,s=1)=>at(x,y,s,`<ellipse cy="1" rx="26" ry="4" fill="#000" opacity=".22"/><path d="M-10-14V0M10-14V0" stroke="#5b9a2f" stroke-width="9" stroke-linecap="round"/><path d="M-12-76l-9-16M12-76l9-16" stroke="#5b9a2f" stroke-width="4"/><circle cx="-22" cy="-94" r="6" fill="#ffcf3f"/><circle cx="22" cy="-94" r="6" fill="#ffcf3f"/><rect x="-28" y="-80" width="56" height="70" rx="20" fill="#93cf4f"/><path d="M12-80Q28-78 28-60V-30Q28-12 10-10Q20-40 12-80Z" fill="#6fae38"/><circle cx="-1" cy="-56" r="15" fill="#fff"/><circle cx="1" cy="-55" r="7" fill="#12303a"/><circle cx="4" cy="-58" r="2.5" fill="#fff"/><path d="M-11-32q11 11 22 0" stroke="#2f5a14" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+const pirati=(x,y=336)=>at(x,y,1.1,`<ellipse cx="22" cy="1" rx="70" ry="6" fill="#000" opacity=".22"/><path d="M-32 0C-40-60-28-104-6-104S30-60 22 0Z" fill="#6d4a9c"/><path d="M4-102C28-92 28-46 22 0H4Q18-50 4-102Z" fill="#513378"/><path d="M-32-88Q-6-104 20-88L16-114Q-6-134-28-114Z" fill="#12303a"/><path d="M-42-84Q-6-110 30-84Q-6-94-42-84Z" fill="#12303a"/><circle cx="-14" cy="-74" r="7" fill="#fff"/><circle cx="-15" cy="-74" r="3.5" fill="#12303a"/><circle cx="6" cy="-74" r="8" fill="#12303a"/><path d="M-26-86L14-68" stroke="#12303a" stroke-width="3"/><path d="M-18-54q14 9 24-4" stroke="#fff" stroke-width="3" fill="none"/><path d="M-32-44q-18 4-22 18a8 8 0 1 0 12 2" stroke="#b9c9cd" stroke-width="5" fill="none"/><g transform="translate(60 0)"><path d="M-28 0C-34-44-16-62 0-62S34-44 28 0Z" fill="#ef8d32"/><path d="M8-61C32-54 32-30 28 0H12Q22-34 8-61Z" fill="#c96b17"/><path d="M-27-46Q0-66 27-46L24-58Q0-78-24-58Z" fill="#c8323a"/><circle cx="-10" cy="-36" r="6" fill="#fff"/><circle cx="9" cy="-36" r="6" fill="#fff"/><circle cx="-12" cy="-36" r="3" fill="#12303a"/><circle cx="7" cy="-36" r="3" fill="#12303a"/><path d="M-10-20q9 7 18 0" stroke="#12303a" stroke-width="3" fill="none"/></g>`);
+const pinguino=(x,y=334,s=1,corona=0)=>at(x,y,s,`<ellipse cy="1" rx="26" ry="4" fill="#000" opacity=".18"/><path d="M-16 0q-4-8 8-8q8 0 6 8ZM2 0q-2-8 6-8q12 0 8 8Z" fill="#ffa62b"/><path d="M-26-48Q-44-34-36-16L-24-24ZM26-48Q44-34 36-16L24-24Z" fill="#1c5fa8"/><path d="M-28-6C-34-60-24-92 0-92S34-60 28-6Q0 4-28-6Z" fill="#2b7fd0"/><path d="M-19-6C-23-46-16-60 0-60S23-46 19-6Q0 0-19-6Z" fill="#fff"/><circle cx="-9" cy="-70" r="6" fill="#fff"/><circle cx="9" cy="-70" r="6" fill="#fff"/><circle cx="-8" cy="-69" r="3" fill="#12303a"/><circle cx="10" cy="-69" r="3" fill="#12303a"/><path d="M-6-62L0-52L6-62Z" fill="#ffa62b"/>${corona?'<path d="M-18-88L-22-112L-9-100L0-118L9-100L22-112L18-88Z" fill="#ffcf3f"/><circle cy="-96" r="4" fill="#ff6b4a"/>':''}`);
+const flora=(x,y=334)=>at(x,y,1.1,`<ellipse cy="1" rx="30" ry="5" fill="#000" opacity=".22"/><path d="M-28 0C-26-50-14-66 0-66S26-50 28 0Z" fill="#f08a24"/><path d="M8-64C24-52 27-30 28 0H12Q18-36 8-64Z" fill="#c96b17"/><path d="M-20-44q-20 8-24 22M20-44q16 6 22 16" stroke="#3b7d3a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-60-24h24v22h-24ZM-60-18l-14-8" fill="#6fd3e6" stroke="#2b8fa6" stroke-width="4"/>${rep(8,i=>`<ellipse cy="-112" rx="10" ry="17" fill="${i%2?'#ff8fb8':'#ff6f9f'}" transform="rotate(${i*45} 0 -88)"/>`)}<circle cy="-88" r="20" fill="#8a5a33"/><circle cx="-7" cy="-90" r="3" fill="#fff"/><circle cx="7" cy="-90" r="3" fill="#fff"/><path d="M-7-80q7 6 14 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+const balena=(x,y,s=1,rete=0)=>at(x,y,s,`<path d="M66 4Q96-6 100-34Q118-26 118-6Q126-22 142-20Q134 14 92 24Z" fill="#3f7fc4"/><path d="M-80 6C-80-54 50-62 84 14C56 50-68 58-80 6Z" fill="#5fa3e6"/><path d="M-76 20C-40 34 40 30 84 14C56 50-60 56-76 20Z" fill="#d8edfb"/><path d="M-14 24q8 28 30 24q-2-20-12-28Z" fill="#3f7fc4"/><circle cx="-46" cy="-2" r="8" fill="#12303a"/><circle cx="-49" cy="-5" r="3" fill="#fff"/><path d="M-68 14q14 10 26 4" stroke="#12303a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="-34" cy="13" r="6" fill="#ff9db5"/><path d="M-10-42q-8-20-22-18M-10-42q6-22 22-20" stroke="#d8f5fa" stroke-width="5" fill="none" stroke-linecap="round"/>${rete?`<g stroke="#e8d9a8" stroke-width="3" fill="none">${rep(6,i=>`<path d="M${-66+i*30}-44L${-86+i*30} 48M${-90+i*30}-44L${-62+i*30} 48"/>`)}</g>`:''}`,'bob');
+const parete=(c,c2)=>`<rect y="-900" width="800" height="1240" fill="${c}"/>${rep(6,i=>`<rect x="${i*160-3}" y="-900" width="6" height="1240" fill="${c2}"/>`)}${rep(7,i=>`<rect y="${290-i*190}" width="800" height="5" fill="${c2}"/>`)}<rect y="330" width="800" height="80" fill="${c2}"/><rect y="330" width="800" height="7" fill="#000" opacity=".18"/>`;
+const oblo=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r+11}" fill="#dfeaec"/><circle cx="${x}" cy="${y}" r="${r}" fill="#103a5c"/><circle cx="${x-r*.4}" cy="${y-r*.3}" r="2.5" fill="#fff"/><circle cx="${x+r*.5}" cy="${y+r*.4}" r="2" fill="#fff"/><circle cx="${x+r*.2}" cy="${y-r*.6}" r="1.6" fill="#fff"/>${pianeta(x+r*.1,y+r*.1,r*.34,'#ffa94d','#e07b2b')}`;
+const abete=(x,s=1)=>at(x,336,s,`<path d="M0-130L38-70H18L50-20H-50L-18-70H-38Z" fill="#bfe9f5"/><path d="M0-130L38-70H18L50-20H10Z" fill="#8fcbe0"/><rect x="-7" y="-20" width="14" height="22" fill="#6c8fa8"/>`);
+const fungo=(x,s,c,c2)=>at(x,338,s,`<path d="M-12 0Q-4-50-10-90H10Q6-50 14 0Z" fill="#f4e3c3"/><path d="M-62-78C-56-146 56-146 62-78Q0-60-62-78Z" fill="${c}"/><path d="M14-128C48-122 60-104 62-78Q40-71 22-70Q42-98 14-128Z" fill="${c2}"/><circle cx="-24" cy="-100" r="10" fill="#fff" opacity=".85"/><circle cx="6" cy="-114" r="7" fill="#fff" opacity=".85"/>`);
+
+/* sky: due colori del cielo; p: quello che c'è dietro */
+const S={
+officina:{sky:['#f2b45c','#f2b45c'],p:()=>parete('#f2b45c','#d8923b')+oblo(330,150,44)+`<rect x="540" y="150" width="210" height="10" fill="#8a4f1d"/><rect x="556" y="118" width="30" height="32" rx="4" fill="#2a9d8f"/><rect x="596" y="126" width="44" height="24" rx="4" fill="#c8323a"/><circle cx="672" cy="134" r="16" fill="#6b7f85"/><circle cx="672" cy="134" r="6" fill="#d8923b"/><path d="M706 150l10-36l8 36Z" fill="#fff"/><rect x="230" y="272" width="150" height="14" rx="4" fill="#8a4f1d"/><path d="M246 286v50M364 286v50" stroke="#6e3c12" stroke-width="12"/><path d="M262 272v-22h34v22ZM310 272l12-26l14 26Z" fill="#c8323a"/><circle cx="352" cy="262" r="9" fill="#2a9d8f"/>`},
+corridoio:{sky:['#5fb7b0','#5fb7b0'],p:()=>parete('#5fb7b0','#3f938d')+oblo(620,160,46)+oblo(300,160,46)+`<path d="M250 344Q420 326 700 348Q560 374 330 366Z" fill="#bdeaf5"/><g transform="translate(346 336) rotate(78)"><path d="M-26-60H26L20 0H-20Z" fill="#c8323a"/><path d="M8-60H26L20 0H6Z" fill="#9c1f28"/></g><path d="M640 334l30-170" stroke="#8a4f1d" stroke-width="7"/><path d="M618 340q4-30 22-30t20 30Z" fill="#fff"/>`},
+accademia:{sky:['#2f7d6b','#2f7d6b'],p:()=>parete('#f5d9a6','#d9b173')+`<rect x="196" y="96" width="370" height="150" rx="8" fill="#8a4f1d"/><rect x="206" y="106" width="350" height="130" fill="#1f6b52"/><g fill="none" stroke="#fff" stroke-width="3" opacity=".9"><path d="M240 200L280 150L330 176L384 132"/><circle cx="500" cy="160" r="20"/><ellipse cx="500" cy="160" rx="38" ry="9"/></g>${[[240,200],[280,150],[330,176],[384,132]].map(([x,y])=>`<use href="#star" transform="translate(${x-10} ${y-10}) scale(.85)" fill="#ffcf3f"/>`).join('')}`},
+lunapark:{sky:['#d64a7c','#ffb36b'],p:()=>cielo('#fff3c4')+pianeta(700,-40,70,'#ffe08a','#f0b84e')+`<g transform="translate(655 178)"><path d="M-54 160L0 0L54 160" stroke="#7b2d5c" stroke-width="10" fill="none"/><circle r="112" fill="none" stroke="#fff" stroke-width="7"/><circle r="70" fill="none" stroke="#fff" stroke-width="3"/>${rep(8,i=>`<path d="M0 0L${(112*Math.cos(i*.785)).toFixed(1)} ${(112*Math.sin(i*.785)).toFixed(1)}" stroke="#fff" stroke-width="3"/>`)}${rep(8,i=>`<circle cx="${(112*Math.cos(i*.785)).toFixed(1)}" cy="${(112*Math.sin(i*.785)).toFixed(1)}" r="16" fill="${['#2a9d8f','#ffcf3f','#6d4a9c','#ff6b4a'][i%4]}"/>`)}<circle r="14" fill="#ffcf3f"/></g><path d="M196 336V240H380V336Z" fill="#fff"/>${rep(4,i=>`<rect x="${196+i*46}" y="240" width="23" height="96" fill="#c8323a"/>`)}<path d="M176 244L288 152L400 244Q288 226 176 244Z" fill="#2a9d8f"/><path d="M288 152L400 244Q350 234 310 233Z" fill="#1d7a70"/><path d="M288 152v-28l28 10l-28 10" fill="#ffcf3f" stroke="#ffcf3f" stroke-width="3"/>`+suolo('#9c3a6b','#7b2d5c')},
+porto:{sky:['#123a5e','#2f86a6'],p:()=>cielo()+pianeta(350,170,52,'#ffa94d','#e07b2b','#ffe3b0')+razzo(730,246,1.1,'#6d4a9c')+suolo('#c9b7a0','#a5917a')+crateri('#8d7a65')},
+asteroidi:{sky:['#1b2a4e','#3d5a8a'],p:()=>cielo()+sasso(300,220,1)+sasso(640,150,1.3)+sasso(730,270,.8,'#a58f7a','#7d6957')+sasso(360,110,.6,'#a58f7a','#7d6957')+sasso(520,20,1.5)+sasso(240,-90,1.2)+suolo('#8b7f8f','#63586c')+crateri('#574c60')},
+ghiaccio:{sky:['#4fb3d9','#d5f2fb'],p:()=>pianeta(310,90,34,'#fff','#e3f4fa')+`<path d="M0 340L120 190L210 280L330 170L450 300L560 200L680 290L800 180V340Z" fill="#a9dcee"/><path d="M330 170L450 300L470 340H350Z M560 200L680 290L700 340H580Z" fill="#8bc8df"/>`+abete(250,1)+abete(760,1.2)+suolo('#fff','#dcf1f8')},
+cupola:{sky:['#7cc6e6','#c9ecf8'],p:()=>`<rect y="-900" width="800" height="1240" fill="#9fd8ee"/>${rep(9,r=>rep(8,i=>`<rect x="${i*110-(r%2)*55}" y="${280-r*70}" width="104" height="64" rx="8" fill="${(i+r)%3?'#c4e9f6':'#d9f3fb'}"/>`))}<path d="M250 336V210Q300 140 350 210V336Z" fill="#5fb0d4"/><path d="M214 336L236 300L262 316L270 336ZM300 336L318 290L352 322L360 336Z" fill="#e9fbff"/><path d="M318 290L352 322L360 336H334Z" fill="#a9dcee"/>`+suolo('#eefaff','#cfeaf4')},
+giungla:{sky:['#f7c95c','#fbe9a8'],p:()=>pianeta(330,140,36,'#ff8f5c','#e86f3c')+fungo(250,1.15,'#e0609f','#c04885')+fungo(740,1.5,'#7b4bb0','#5b3389')+fungo(130,1.5,'#ff6b4a','#d9482a')+suolo('#6db644','#4c9331')+rep(9,i=>`<path d="M${60+i*88} 346q-4-24-16-28M${60+i*88} 346q2-30 12-36" stroke="#3b7d3a" stroke-width="6" fill="none" stroke-linecap="round"/>`)},
+corsa:{sky:['#0f3d6b','#e8734f'],p:()=>cielo()+[[270,70,1],[640,-60,1.4],[720,120,.9]].map(([x,y,s])=>at(x,y,s,`<path d="M0-12L170-60L0 14Z" fill="#ffe3b0" opacity=".75"/><circle r="17" fill="#fff"/><circle r="11" fill="#ffcf3f"/>`)).join('')+`<path d="M236 336V170M330 336V170" stroke="#fff" stroke-width="8"/>${rep(16,i=>`<rect x="${232+(i%8)*13}" y="${164+(i>7)*14}" width="13" height="14" fill="${(i+(i>7))%2?'#12303a':'#fff'}"/>`)}`+suolo('#7a4a8c','#5b3389')},
+nebbia:{sky:['#e97fa8','#ffd9b8'],p:()=>[[250,120,90],[420,60,110],[640,100,120],[760,200,90],[150,230,90]].map(([x,y,r],i)=>`<g fill="${i%2?'#ffc2d6':'#ffe6ef'}"><circle cx="${x}" cy="${y}" r="${r*.6}"/><circle cx="${x+r*.6}" cy="${y+16}" r="${r*.46}"/><circle cx="${x-r*.6}" cy="${y+18}" r="${r*.42}"/></g>`).join('')+at(620,336,1,`<rect x="-6" y="-150" width="12" height="150" fill="#fff"/><circle cy="-160" r="44" fill="#ff6b4a"/><path d="M0-160m-30 0a30 30 0 1 1 30 30a20 20 0 1 1-20-20a10 10 0 1 1 10 10" stroke="#fff" stroke-width="8" fill="none"/>`)+at(300,340,1,`<path d="M-60 0L-44-50L-14-24L6-66L40-30L64 0Z" fill="#6b7f85"/><path d="M6-66L40-30L64 0H20Z" fill="#4d6068"/><circle cx="-26" cy="-14" r="14" fill="none" stroke="#b0672f" stroke-width="8"/><path d="M6-10h40" stroke="#ffcf3f" stroke-width="8"/>`)+suolo('#f5a1bd','#d97a9b')},
+bordo:{sky:['#24204f','#a33f6b'],p:()=>cielo()+`<g transform="translate(640 130)"><ellipse rx="160" ry="44" fill="none" stroke="#ff9a4d" stroke-width="26" transform="rotate(-16)"/><ellipse rx="112" ry="30" fill="none" stroke="#ffe08a" stroke-width="14" transform="rotate(-16)"/><circle r="58" fill="#0b0a1f"/><path d="M-154 44A160 44-16 0 0 152-44" stroke="#ff9a4d" stroke-width="26" fill="none"/></g>`+sasso(300,150,.7)+suolo('#5d4a7d','#453463')+crateri('#382a53')},
+buconero:{sky:['#0b0a1f','#1d1840'],p:()=>rep(6,i=>`<ellipse cx="560" cy="150" rx="${620-i*92}" ry="${400-i*62}" fill="${['#1a1740','#2a2060','#453080','#743a8c','#b84d80','#ffb36b'][i]}" transform="rotate(${i*9} 560 150)"/>`)+cielo('#ffe9b8')+suolo('#2a2060','#1a1740')},
+finale:{sky:['#1c6f8c','#ffcf7a'],p:()=>cielo()+`<path d="M400 330L-100-900H60ZM400 330L340-900H500ZM400 330L760-900H940Z" fill="#fff" opacity=".12"/>`+razzo(720,250,1.15)+pianeta(270,110,36,'#ff8f5c','#e86f3c','#ffe3b0')+suolo('#2a9d8f','#1d7a70')+[[230,150,'#ff6b4a'],[380,90,'#ffcf3f'],[600,110,'#e0609f'],[660,30,'#7ff0e0'],[300,20,'#ffcf3f']].map(([x,y,c])=>`<g stroke="${c}" stroke-width="5" stroke-linecap="round">${rep(8,i=>{const a=i*.785;return `<path d="M${(x+12*Math.cos(a)).toFixed(1)} ${(y+12*Math.sin(a)).toFixed(1)}L${(x+30*Math.cos(a)).toFixed(1)} ${(y+30*Math.sin(a)).toFixed(1)}"/>`})}</g>`).join('')}
+};
+
+/* ================= LA STORIA =================
+   Una scena: c capitolo, sc sfondo, who personaggi, h titolo, t testo, ch scelte.
+   Una scelta: [testo, scena dopo, effetto, perché, opzioni]
+   Effetto: BENE +1 stella (e l'antenna si accorcia) · MALE -1 · BUGIA -1 e l'antenna si allunga · NIENTE
+   Opzioni: a animazione, borsa 0/1, flag ricordo, se condizione, nota frase in più, ant misura massima dell'antenna */
+const BENE=1,MALE=-1,NIENTE=0,BUGIA='bugia';
+const N={
+start:{c:1,sc:'officina',who:()=>nonna(620),h:'Bip! Apri gli occhi',t:['Sei un robottino fatto di pezzi avanzati. Nonna Vega, la meccanica della stazione spaziale, ti ha appena avvitato l’ultimo pezzo.','«Ti chiamerò Bullone!» dice felice. Dietro di lei la porta è aperta.'],ch:[
+ ['Dire: «Grazie, nonna!» e aiutarla a riordinare','lucciola',BENE,'Hai ringraziato chi ti ha costruito.',{a:'love'}],
+ ['Correre via e rovesciare tutti gli attrezzi','corridoio',MALE,'Hai combinato un disastro e sei scappato.',{a:'fly'}]]},
+corridoio:{c:1,sc:'corridoio',h:'Che pasticcio!',t:['Sfrecci nel corridoio e… SBAM! Finisci contro un secchio. C’è acqua dappertutto.','Nonna Vega arriva con lo straccio e comincia ad asciugare da sola.'],ch:[
+ ['Prendere uno straccio e asciugare con lei','lucciola',BENE,'Hai rimediato al tuo pasticcio.'],
+ ['Dire: «È stato un gatto spaziale!»','lucciola',BUGIA,'Sulla stazione non c’è nessun gatto.'],
+ ['Nasconderti in un armadio','lucciola',NIENTE,'Potevi aiutare la nonna.',{a:'fly'}]]},
+lucciola:{c:2,sc:'corridoio2',who:()=>lia(590,190,1.3),h:'La lucciola Lia',t:['Una lucciola elettrica ti vola intorno. «Ciao, sono Lia! Vuoi diventare Capitano delle Stelle?»','«Allora devi accendere dieci stelle. Si accendono solo con le buone azioni.»'],ch:[
+ ['Ascoltarla e chiederle di farti da guida','batteria',BENE,'Hai ascoltato un buon consiglio.'],
+ ['Spegnerle la luce per farle uno scherzo','batteria',MALE,'Lia al buio ha avuto paura.'],
+ ['Dire: «Io sono già Capitano!»','batteria',BUGIA,'Capitano non lo sei ancora.']]},
+batteria:{c:3,sc:'officina',who:()=>nonna(620),h:'Una notte al freddo',t:['Di notte la stazione resta senza energia. Fa freddissimo e tu ti stai spegnendo.','Nonna Vega ti dà la batteria della sua stufetta. «Prendila tu» dice, e trema.'],ch:[
+ ['Usarne metà e ridarle l’altra metà','bivio',BENE,'Hai diviso il calore con la nonna.',{a:'love'}],
+ ['Prenderla tutta senza dire niente','bivio',NIENTE,'Potevi almeno dire grazie.']]},
+bivio:{c:4,sc:'lunapark',h:'Giostre sulla Luna',t:['La nonna ti regala una mappa delle stelle: ti servirà all’Accademia Spaziale.','Ma per strada senti musica e risate: è il Luna Park sulla Luna! Il biglietto è caro e tu non hai monete.'],ch:[
+ ['Andare all’Accademia con la tua mappa','accademia',BENE,'Sei andato a scuola.',{a:'map',flag:'mappa'}],
+ ['Scambiare la mappa con un biglietto','ruota',MALE,'Hai dato via il regalo della nonna.'],
+ ['Dire: «Entro gratis, sono il nipote del re di Saturno!»','ruota',BUGIA,'Non sei il nipote di nessun re.']]},
+accademia:{c:4,sc:'accademia',who:()=>polpo(640)+dado(378),h:'La maestra Polpa',t:['La maestra Polpa scrive con otto gessetti insieme! Impari a leggere la mappa delle stelle.','Il tuo compagno Dado, un piccolo marziano, non ha capito e ha gli occhi lucidi.'],ch:[
+ ['Aiutare Dado a ripassare','ruota',BENE,'Hai aiutato un amico in difficoltà.',{a:'map',nota:'Dado ora sa tutto! Per festeggiare andate insieme al Luna Park.'}],
+ ['Uscire in fretta: le giostre ti aspettano','ruota',NIENTE,'Dado aveva bisogno di te.',{a:'fly'}],
+ ['Dire: «Io sapevo già tutto da ieri!»','ruota',BUGIA,'L’hai imparato oggi, come gli altri.']]},
+ruota:{c:5,sc:'lunapark',alto:350,who:()=>dado(655,84,.62),h:'La ruota si è rotta',t:['CRAC! La ruota panoramica si blocca. In cima c’è Dado, il piccolo marziano, che grida: «Aiuto!»','La signora Cometa, la padrona delle giostre, corre avanti e indietro senza sapere che fare.'],ch:[
+ ['Volare su a prenderlo con i tuoi razzetti','premio',BENE,'Hai salvato Dado con coraggio.',{a:'fly'}],
+ ['Correre a chiamare i pompieri spaziali','premio',BENE,'Hai chiesto aiuto alle persone giuste.'],
+ ['Dire: «Ho già chiamato i pompieri!»','premio',BUGIA,'Non avevi chiamato nessuno.',{nota:'Per fortuna i pompieri li chiama qualcun altro. Dado è salvo.'}]]},
+premio:{c:5,sc:'lunapark',who:()=>dado(620),h:'Cinque monete di luna',t:['La signora Cometa ripara la ruota e regala cinque monete di luna a chi era lì ad aiutare. Anche a te!','Con quelle monete Nonna Vega potrebbe comprare una stufetta nuova.'],ch:[
+ ['Metterle da parte per la nonna','pirati',BENE,'Hai pensato alla nonna.',{a:'coinIn',borsa:1}],
+ ['Offrire un gelato a Dado e tenere il resto','pirati',BENE,'Sei stato generoso.',{a:'coinIn',borsa:1}],
+ ['Dire che ti sei fatto male, per averne di più','pirati',BUGIA,'Non ti eri fatto niente.',{borsa:1}]]},
+pirati:{c:6,sc:'porto',who:()=>pirati(620),h:'Due tipi sospetti',t:['Al porto spaziale ti fermano due pirati: Uncino, lungo e magro, e Briciola, basso e tondo.','«Ehi, piccoletto! Che cos’hai in quella borsa che fa cling cling?»'],ch:[
+ ['Mostrare le monete di luna','motore',NIENTE,'Attento: non mostrare i soldi agli sconosciuti.'],
+ ['Dire: «Niente, è vuota!»','motore',BUGIA,'La borsa era piena.',{nota:'Cling cling! La borsa suona, e i pirati ridono.'}],
+ ['Salutare e volare via','asteroidi',BENE,'Non ti sei fermato con due sconosciuti.',{a:'fly'}]]},
+motore:{c:6,sc:'porto',who:()=>pirati(655)+at(560,348,.62,'<rect x="-46" y="-64" width="92" height="64" rx="5" fill="#c99a5b"/><path d="M12-64H46V0H12Z" fill="#a87a3f"/><path d="M-46-64H46V-50H-46Z" fill="#e0b87e"/><use href="#star" transform="translate(-22 -46) scale(1.6)" fill="#c8323a"/>'),h:'Il motore magico',t:['«Abbiamo un motore magico!» dice Uncino. «Fa il giro dell’universo in un minuto!»','A te sembra una scatola di cartone. Ma Briciola giura che è magica, e costa proprio cinque monete.'],ch:[
+ ['Comprarlo con le monete per la nonna','scatola',MALE,'Hai speso i soldi per la nonna.',{a:'coinOut',borsa:0}],
+ ['Dire: «No, grazie. Sono per la mia nonna»','asteroidi',BENE,'Non ti sei fatto imbrogliare.',{a:'fly'}]]},
+scatola:{c:7,sc:'porto',who:()=>at(622,338,1.1,'<path d="M-50-4L-40-60H40L50-4Z" fill="#c99a5b"/><path d="M-40-60L-70-86L-20-74ZM40-60L74-84L20-74Z" fill="#e0b87e"/><path d="M-40-60H40L36-40H-36Z" fill="#7d5628"/><g class="bob"><ellipse cy="-92" rx="27" ry="19" fill="#6db644"/><circle cx="-12" cy="-110" r="9" fill="#6db644"/><circle cx="12" cy="-110" r="9" fill="#6db644"/><circle cx="-12" cy="-111" r="5" fill="#fff"/><circle cx="12" cy="-111" r="5" fill="#fff"/><circle cx="-12" cy="-111" r="2.5" fill="#12303a"/><circle cx="12" cy="-111" r="2.5" fill="#12303a"/><path d="M-13-90q13 9 26 0" stroke="#2f5a14" stroke-width="3" fill="none"/></g>'),h:'Cra cra!',t:['Apri la scatola. Dentro non c’è nessun motore: salta fuori una rana di gomma!','I pirati sono spariti, e le tue monete con loro.'],ch:[
+ ['Segnare il loro nascondiglio sulla mappa e avvisare la Pattuglia','asteroidi',BENE,'Sai leggere la mappa: la scuola ti ha aiutato!',{a:'map',se:s=>s.f.mappa,nota:'La Pattuglia prende i pirati e porta le monete a Nonna Vega.'}],
+ ['Ripartire: la prossima volta starai più attento','asteroidi',BENE,'Hai imparato la lezione.',{a:'fly'}],
+ ['Vendere la scatola a un altro viaggiatore','asteroidi',MALE,'Hai imbrogliato come i pirati.']]},
+asteroidi:{c:8,sc:'asteroidi',who:()=>at(650,300,1,'<circle r="40" fill="url(#glow)"/><path d="M-12 26L0-14L12 26Z" fill="#fff"/><circle cy="-18" r="9" fill="#ff4b3a" class="blink"/>','bob'),h:'Tempesta di asteroidi',t:['WOOSH! Enormi sassi volano da tutte le parti.','In mezzo alla tempesta una lucina rossa fa bip bip bip: qualcuno chiede aiuto!'],ch:[
+ ['Seguire la lucina','balena',BENE,'Sei andato ad aiutare chi era in pericolo.',{a:'fly'}],
+ ['Ripararti dietro un sasso finché passa','ghiaccio',NIENTE,'Hai avuto paura. Può succedere!'],
+ ['Gridare «Arrivo!» e scappare dall’altra parte','ghiaccio',BUGIA,'Avevi detto che arrivavi.']]},
+balena:{c:8,sc:'asteroidi',who:()=>balena(638,222,.92,1),h:'La balenottera spaziale',t:['È una balenottera spaziale, piccola e azzurra. È rimasta impigliata in una vecchia rete.','Ti guarda con due occhioni e fa: «Uuuuh…»'],ch:[
+ ['Liberarla piano piano, senza farle male','ghiaccio',BENE,'Hai liberato la balenottera.',{a:'love',flag:'balena',nota:'«Uuuh!» fa la balenottera, felice. Non ti dimenticherà.'}],
+ ['Liberarla solo se ti porta in giro','ghiaccio',NIENTE,'Chi aiuta davvero non chiede niente in cambio.',{flag:'balena',nota:'La balenottera ti porta fino al pianeta vicino.'}]]},
+ghiaccio:{c:9,sc:'ghiaccio',who:()=>pinguino(640)+at(580,336,1,'<rect x="-13" y="-44" width="26" height="44" rx="6" fill="#4c9331"/><rect x="-7" y="-56" width="14" height="14" fill="#12303a"/><rect x="-13" y="-32" width="26" height="16" fill="#fff"/>'),h:'Il pianeta Brrr',t:['Atterri su un pianeta di ghiaccio. Le tue giunture si congelano: cric, croc!','Il dottor Pinguino ti dà un cucchiaio di olio lunare. «Fa bene, ma sa di calzini.»'],ch:[
+ ['Berlo tutto d’un fiato','statua',BENE,'Hai preso la medicina con coraggio.'],
+ ['Berlo solo in cambio di due caramelle','statua',NIENTE,'Hai fatto un po’ di capricci.'],
+ ['Dire: «L’ho già bevuto!»','cigolio',BUGIA,'Il cucchiaio era ancora pieno.']]},
+cigolio:{c:9,sc:'ghiaccio',who:()=>pinguino(630)+pinguino(720,340,.75),h:'Cric, croc, criiic!',t:['Adesso cigoli a ogni passo. Poi le gambe si bloccano: non riesci più a muoverti!','Il dottor Pinguino ti guarda. «Che cos’è questo rumore?»'],ch:[
+ ['Confessare e bere l’olio','statua',BENE,'Hai detto la verità.'],
+ ['Dire: «È la porta che cigola!»','statua',BUGIA,'A cigolare eri tu.',{nota:'«Ma qui non ci sono porte» dice il dottore, e ti dà l’olio lo stesso.'}]]},
+statua:{c:10,sc:'cupola',who:()=>pinguino(640,334,1.15,1),h:'Chi è stato?',t:['Ora scivoli benissimo! Anche troppo… CRASH! Hai rotto la grande statua di ghiaccio.','Arriva la Regina Pinguina. «Chi ha rotto la mia statua?» chiede.'],ch:[
+ ['Dire: «Sono stato io. Mi dispiace»','giungla',BENE,'Hai detto la verità, anche se era difficile.'],
+ ['Dire: «È stato il vento!»','vento',BUGIA,'La statua l’avevi rotta tu.']]},
+vento:{c:10,sc:'cupola',who:()=>pinguino(640,334,1.15,1),h:'Il vento? Qui dentro?',t:['Bzzz! La tua antenna si allunga. La Regina la guarda e fa un sorrisino.','«Che strano» dice. «Siamo in un palazzo chiuso. Da dove è entrato il vento?»'],ch:[
+ ['Abbassare la testa e dire la verità','giungla',BENE,'Hai avuto il coraggio di dire la verità.',{ant:0}],
+ ['Dire: «Allora è stato un terremoto!»','antennona',BUGIA,'Un’altra bugia!']]},
+antennona:{c:10,sc:'cupola',lunga:1,alto:325,who:()=>pinguino(640,334,1.15,1)+pinguino(735,338,.75)+`<path d="M500 118Q620 146 800 104" stroke="#12303a" stroke-width="3" fill="none"/>`+[[560,130,'#ff6b4a'],[620,132,'#ffcf3f'],[680,127,'#2a9d8f'],[740,117,'#e0609f']].map(([x,y,c])=>`<path d="M${x} ${y}h16v26h12v12h-28Z" fill="${c}"/>`).join(''),h:'Un’antenna da record',t:['L’antenna cresce, cresce, e tocca il soffitto! I pinguini ci appendono i calzini ad asciugare.','«Le bugie si vedono da lontano» dice la Regina. «Vuoi dirmi qualcosa?»'],ch:[
+ ['Chiedere scusa e rifare la statua insieme','giungla',BENE,'Hai chiesto scusa e hai rimediato.',{ant:0}],
+ ['Dire che non ti importa niente','giungla',MALE,'Non hai chiesto scusa.',{ant:1}]]},
+giungla:{c:11,sc:'giungla',who:()=>flora(630),h:'Il pianeta giardino',t:['Sul pianeta giardino crescono funghi alti come case. Ma non piove da un mese!','La giardiniera Flora ha mille piante e un solo annaffiatoio. «Mi dai una mano?»'],ch:[
+ ['Annaffiare con lei fino a sera','corsa',BENE,'Hai lavorato per aiutare Flora.',{a:'water'}],
+ ['Dire: «Torno subito!» e non tornare più','corsa',BUGIA,'Flora ti ha aspettato fino a sera.',{a:'lie'}],
+ ['Fare un pisolino sotto un fungo','corsa',NIENTE,'Flora ha fatto tutto da sola.']]},
+corsa:{c:12,sc:'corsa',who:()=>dado(640)+at(710,342,1,'<path d="M-34-10Q0-44 38-10Q0 6-34-10Z" fill="#2a9d8f"/><circle cx="-8" cy="-4" r="9" fill="#12303a"/><path d="M26-28q12-6 6-16q14-4 8-16" stroke="#6b7f85" stroke-width="5" fill="none" stroke-linecap="round"/>'),h:'La Gran Corsa delle Comete',t:['Tre, due, uno, via! Sei secondo, a un passo dalla vittoria.','Ma la navicella di Dado si ferma e fa fumo. E più avanti un cartello dice: «Scorciatoia. Vietato entrare».'],ch:[
+ ['Fermarti ad aiutare Dado','messaggio',BENE,'Un amico vale più di una coppa.'],
+ ['Tirare dritto verso il traguardo','messaggio',NIENTE,'Dado è rimasto indietro da solo.',{a:'fly'}],
+ ['Prendere la scorciatoia vietata','nebbia',MALE,'Hai barato, e quel posto era pericoloso.',{a:'fly'}]]},
+nebbia:{c:12,sc:'nebbia',h:'La Nebbia Zuccherina',t:['La scorciatoia porta in una nebbia rosa piena di dolci. Mangi e giochi, giochi e mangi…','Passano le settimane. Una mattina sei tutto arrugginito! Ti hanno scambiato per un rottame.'],ch:[
+ ['Pensare alla nonna e rimetterti in piedi','messaggio',BENE,'Hai pensato a chi ti vuole bene.',{flag:'ruggine'}],
+ ['Aspettare che ti salvi qualcuno','messaggio',NIENTE,'Non arrenderti!',{flag:'ruggine',nota:'Lia ti cerca per tre giorni, e alla fine ti trova.'}]]},
+messaggio:{c:13,sc:'porto',who:()=>lia(610,210,1.4),h:'Brutte notizie',t:['Lia arriva di corsa, con la luce che trema. «Bullone! Nonna Vega è partita per cercarti!»','«Ma la sua navicella sta cadendo in un buco nero!»'],ch:[
+ ['Partire subito','bordo',BENE,'Sei partito subito per salvare la nonna.',{a:'fly'}],
+ ['Finire prima la merenda','bordo',MALE,'Hai fatto aspettare la nonna in pericolo.'],
+ ['Dire: «Non posso, ho i razzetti rotti»','bordo',BUGIA,'I razzetti funzionavano.',{nota:'Lia abbassa gli occhi. Tu ci pensi su, ti vergogni e parti.'}]]},
+bordo:{c:13,sc:'bordo',h:'Sull’orlo del buco nero',t:['Il buco nero gira, gira, e si mangia tutto: sassi, comete e perfino la luce.','Laggiù vedi la navicella della nonna, piccola piccola. Come ci arrivi?'],ch:[
+ ['Chiamare la balenottera: «Uuuuh!»','buco',BENE,'Chi aiuta gli altri trova sempre un amico.',{a:'whale',se:s=>s.f.balena}],
+ ['Legarti a una corda ed entrare','buco',BENE,'Sei stato coraggioso e prudente.',{a:'fly'}],
+ ['Restare lì a gridare: «Nonnaaa!»','buco',NIENTE,'Nello spazio nessuno può sentirti.',{nota:'Nessuno risponde. Allora prendi una corda ed entri anche tu.'}]]},
+buco:{c:14,sc:'buconero',who:()=>`<path d="M598 262C600 214 716 214 718 262Z" fill="#bdeaf5"/>${nonna(656,316,.86)}<path d="M574 266H742Q730 326 658 328Q586 326 574 266Z" fill="#ff6b4a"/><path d="M690 266H742Q730 326 658 328Q700 310 690 266Z" fill="#d9482a"/><circle cx="620" cy="290" r="9" fill="#ffcf3f"/><circle cx="658" cy="294" r="9" fill="#ffcf3f"/>`,h:'Nel buco nero',t:['Dentro il buco nero tutto tace. In fondo brilla una lampada. È la nonna!','«Bullone! Sei venuto a prendermi!» Ma il buco nero si sta chiudendo.'],ch:[
+ ['Agganciare la navicella e tirare con tutte le forze','@fine',BENE,'Hai salvato Nonna Vega!',{a:'fly'}],
+ ['Dire: «Torno dopo!» e scappare da solo','solo',BUGIA,'Hai lasciato sola la nonna.',{a:'fly'}]]},
+capitano:{c:14,sc:'finale',who:()=>nonna(620),end:'Capitano delle Stelle!',t:['Tiri, tiri, e POP! Tu e la nonna schizzate fuori dal buco nero. Tutti i tuoi amici fanno festa.','Dieci stelle si accendono sul tuo petto. Nonna Vega ti mette il cappello: «Agli ordini, Capitano Bullone!»'],ch:[]},
+quasi:{c:14,sc:'officina',who:()=>nonna(620)+lia(330,170),end:'Quasi Capitano!',t:['Tiri, tiri, e POP! Tu e la nonna siete salvi, a casa, davanti alla stufetta.','Ma non tutte le stelle sono accese. Lia ti fa l’occhiolino: «Riprova, Bullone! Un Capitano non si arrende.»'],ch:[]},
+solo:{c:14,sc:'bordo',who:()=>lia(330,240),end:'La nonna è rimasta là',t:['Esci appena in tempo. Quando ti volti, il buco nero si è chiuso, con la nonna dentro.','La storia non può finire così! Riprova, e questa volta portala via con te.'],ch:[]}
+};
+S.corridoio2={sky:S.corridoio.sky,p:()=>parete('#5fb7b0','#3f938d')+oblo(340,170,60)+`<rect x="560" y="232" width="190" height="98" rx="10" fill="#dfeaec"/><rect x="574" y="246" width="90" height="50" rx="6" fill="#12303a"/><path d="M582 276l14-14l14 18l16-24l14 14" stroke="#7ff0e0" stroke-width="3" fill="none"/><circle cx="690" cy="260" r="9" fill="#ff6b4a"/><circle cx="720" cy="260" r="9" fill="#ffcf3f"/><rect x="678" y="280" width="54" height="9" rx="4" fill="#8fa9ae"/>`};
+
+/* ================= LE REGOLE ================= */
+const MAX=10,INIZIO=3,ANTMAX=5,CAPITOLI=14,KEY='bullone-save-v1',KHELP='bullone-help';
+function esito(s,i){
+  const [,,tipo,perche,o={}]=N[s.at].ch[i],bugia=tipo===BUGIA,d=bugia?-1:tipo;
+  let ant=s.ant;
+  if('ant' in o)ant=Math.min(ant,o.ant);
+  else if(bugia)ant=Math.min(ANTMAX,ant+1);
+  else if(d>0)ant=Math.max(0,ant-1);
+  const stelle=Math.max(0,Math.min(MAX,s.stelle+d));
+  return {d,bugia,perche,ant,stelle,mosso:stelle!==s.stelle};
+}
+const fresh=()=>({at:'start',stelle:INIZIO,ant:0,borsa:0,giro:Math.floor(Math.random()*12),f:{},log:[]});
+function applica(s,i){
+  const c=N[s.at].ch[i],o=c[4]||{},r=esito(s,i);
+  s.stelle=r.stelle;s.ant=r.ant;
+  if('borsa' in o)s.borsa=o.borsa;
+  if(o.flag)s.f[o.flag]=1;
+  s.log.push({d:r.d,mosso:r.mosso,bugia:r.bugia,why:r.perche});
+  s.at=c[1]==='@fine'?(s.stelle>=MAX?'capitano':'quasi'):c[1];
+  return o.nota||'';
+}
+const aperte=s=>N[s.at].ch.map((c,i)=>i).filter(i=>{const o=N[s.at].ch[i][4];return !o||!o.se||o.se(s)});
+
+/* ================= LA SCENA ================= */
+let st,nota='',pronto=false;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ST=(c='')=>`<svg class="st ${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>`;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...st,nota}))}catch(_){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&N[s.at]&&Array.isArray(s.log)&&s.f){nota=s.nota||'';return s}}catch(_){}return null};
+const setAnt=n=>{$('antenna').style.transform=`translateY(${-n*11}px)`;$('bulb').setAttribute('fill',n?'#ff4b3a':'#ffcf3f')};
+
+function paint(){
+  const n=N[st.at],d=S[n.sc],cap=st.at==='capitano',u=st.log[st.log.length-1];
+  $('s1').setAttribute('stop-color',d.sky[0]);$('s2').setAttribute('stop-color',d.sky[1]);
+  $('props').innerHTML=d.p()+(n.who?n.who():'');
+  setAnt(n.lunga?ANTMAX+2:st.ant);
+  $('purse').style.display=st.borsa?'':'none';
+  $('moss').style.display=st.f.ruggine&&!cap||st.at==='nebbia'?'':'none';
+  $('hat').style.display=cap?'':'none';$('antenna').style.display=cap?'none':'';
+  $('chest').setAttribute('fill',cap?'#f7b500':'#c4d9dc');
+  $('mouth').setAttribute('d',st.at==='solo'||u&&u.d<0&&!n.end?'M15 12q7-6 14 0':'M15 8q7 7 14 0');
+}
+function hud(n){
+  $('stars').innerHTML=rep(MAX,k=>ST(k<n?'on':''));
+  $('hud').classList.toggle('full',n>=MAX);
+  $('hud').setAttribute('aria-label',`Hai ${n} stelle accese su ${MAX}`);
+}
+const riga=l=>{
+  const t=l.d>0?(l.mosso?'+1 stella.':'Tutte accese!'):l.d<0?(l.bugia?'Bugia! ':'')+(l.mosso?'−1 stella.':'Nessuna stella da spegnere.'):'Nessuna stella.';
+  return `<p class="why ${l.d>0?'good':l.d<0?'bad':''}">${l.d?ST():''}<span><b>${t}</b> ${esc(l.why)}</span></p>`};
+function bilancio(){
+  if(st.at==='solo')return 'Un Capitano non lascia indietro nessuno.';
+  if(st.at==='capitano')return 'Hai acceso tutte le stelle!';
+  const m=MAX-st.stelle;return m===1?'Ti mancava solo 1 stella!':`Ti mancavano ${m} stelle.`;
+}
+function render(){
+  const n=N[st.at],u=st.log[st.log.length-1],persi=st.log.filter(l=>l.d<0);
+  paint();hud(st.stelle);
+  $('title').textContent=n.end||n.h;
+  $('progTxt').textContent=n.end?'Fine del viaggio':`Capitolo ${n.c} di ${CAPITOLI}`;
+  $('progBar').style.width=(n.end?100:Math.round((n.c-1)/CAPITOLI*100)+3)+'%';
+  $('text').innerHTML=(u&&!n.end?riga(u):'')+(nota&&!n.end?`<p class="note">${esc(nota)}</p>`:'')+n.t.map(p=>`<p>${esc(p)}</p>`).join('')+
+    (n.end?`<p class="fin">${esc(bilancio())}</p>`:'')+
+    (st.at==='quasi'&&persi.length?`<p><b>Dove hai spento stelle:</b></p><ul class="lost">${persi.slice(-3).map(l=>`<li>${esc(l.why)}</li>`).join('')}</ul>`:'');
+  /* le risposte cambiano posto a ogni scena e a ogni partita: premere sempre lo stesso pulsante non basta */
+  const list=aperte(st);
+  for(let k=(st.giro+st.log.length*(1+st.giro%2))%(list.length||1);k>0;k--)list.push(list.shift());
+  $('choices').innerHTML=n.end?`<button class="ch end" type="button" data-r="1"><kbd>1</kbd><span>${st.at==='capitano'?'Gioca ancora':'Riprova!'}</span></button>`
+    :list.map((i,k)=>`<button class="ch" type="button" data-i="${i}"><kbd>${k+1}</kbd><span>${esc(n.ch[i][0])}</span></button>`).join('');
+  const pg=$('page');pg.classList.remove('in');void pg.offsetWidth;pg.classList.add('in');
+  $('main').scrollTop=0;
+  if(pronto)fit();
+}
+
+/* ================= LE ANIMAZIONI ================= */
+let FAST=false,busy=false;const W=new Set();
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const wait=ms=>new Promise(r=>{if(FAST)return r();const f=()=>{clearTimeout(t);W.delete(f);r()},t=setTimeout(f,ms);W.add(f)});
+const A=(el,kf,d=800,o={})=>{let a;try{a=el.animate(kf,{duration:FAST?1:d,easing:o.e||'ease-in-out',fill:'forwards',delay:FAST?0:o.del||0,iterations:FAST?1:o.it||1})}catch(_){return Promise.resolve()}
+  return a.finished.catch(()=>{})};
+function skipAnim(){if(!busy||FAST)return;FAST=true;[...W].forEach(f=>f());document.getAnimations().forEach(a=>{try{a.finish()}catch(_){}})}
+async function volaStella(r){
+  const da=st.stelle,a=r.stelle;if(a===da)return;
+  const slot=$('stars').children[Math.min(da,a)];
+  if(a>da){
+    const p=$('tummy').getBoundingClientRect(),q=slot.getBoundingClientRect(),x=p.left+p.width/2,y=p.top;
+    document.body.insertAdjacentHTML('beforeend',ST('fly'));const f=document.body.lastElementChild;f.classList.remove('st');
+    f.style.left=x+'px';f.style.top=y+'px';
+    await A(f,[{transform:'scale(.2)',opacity:0},{transform:'translateY(-30px) scale(1.6) rotate(72deg)',opacity:1,offset:.35},{transform:'translateY(-30px) scale(1.6) rotate(72deg)',offset:.5},{transform:`translate(${q.left+q.width/2-x}px,${q.top+q.height/2-y}px) scale(.6) rotate(360deg)`}],1200);
+    f.remove();
+  }
+  hud(a);$('stars').children[Math.min(da,a)].classList.add(a>da?'gain':'lose');
+}
+function act(k,r){
+  const fx=$('fx'),ac=$('actor'),X=470,Y=250;
+  const add=(x,y,inner)=>{fx.insertAdjacentHTML('beforeend',`<g transform="translate(${x} ${y})"><g>${inner}</g></g>`);return fx.lastElementChild.firstElementChild};
+  const many=(n,f)=>Promise.all(Array.from({length:n},(_,i)=>f(i)));
+  const hop=(n=2,h=34)=>A(ac,Array.from({length:n*2+1},(_,i)=>({transform:`translateY(${i%2?-h:0}px)`})),380*n);
+  const sacco='<path d="M-5-14q-14 14-8 24q9 7 20 0q6-10-6-24Z" fill="#7b4bb0"/><path d="M-9-12h13" stroke="#ffcf3f" stroke-width="4"/>';
+  switch(k){
+  case 'fly':return Promise.all([A($('flame'),[{opacity:0},{opacity:1,offset:.2},{opacity:1}],1150),
+    many(5,i=>A(add(X-50+i*24,338,`<circle r="${14+i%2*8}" fill="#fff" opacity=".8"/>`),[{transform:'scale(0)',opacity:1},{transform:`translate(${(i-2)*34}px,-6px) scale(2)`,opacity:0}],800,{del:180+i*50})),
+    A(ac,[{transform:'translate(0,0)'},{transform:'translate(0,6px) scale(1.06,.9)',offset:.2},{transform:'translate(8px,-60px)',offset:.45},{transform:'translate(120px,-900px) rotate(12deg)'}],1250,{e:'ease-in'})]);
+  case 'lie':{setAnt(r.ant);
+    return Promise.all([A(ac,[{transform:'rotate(0)'},{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],450,{it:3}),
+      many(3,i=>A(add(X,Y-72-r.ant*12,`<circle r="16" fill="none" stroke="#ff4b3a" stroke-width="5"/>`),[{transform:'scale(.3)',opacity:1},{transform:'scale(3)',opacity:0}],700,{del:250+i*280}))])}
+  case 'map':return Promise.all([hop(1,14),A(add(X,Y-90,`<path d="M-56-30L-18-40L18-30L56-40V30L18 40L-18 30L-56 40Z" fill="#fff6d8"/><path d="M-18-40V30M18-30V40" stroke="#d9b173" stroke-width="3"/><path d="M-40 10L-10-14L24 10L42-16" stroke="#0f4c5c" stroke-width="4" stroke-dasharray="7 6" fill="none"/><use href="#star" transform="translate(31 -29)" fill="#ff6b4a"/>`),[{transform:'scale(0)'},{transform:'scale(1.2)',offset:.25},{transform:'scale(1)',offset:.8},{transform:'scale(1)',opacity:0}],1500)]);
+  case 'love':return Promise.all([hop(2,16),many(4,i=>A(add(X-36+i*24,Y-40,`<path d="M0 9C-14-1-9-12 0-5C9-12 14-1 0 9Z" transform="scale(1.7)" fill="${i%2?'#ff8fb8':'#ff6b4a'}"/>`),[{transform:'translateY(0) scale(0)',opacity:1},{transform:'translateY(-50px) scale(1.2)',opacity:1,offset:.5},{transform:'translateY(-110px)',opacity:0}],1200,{del:i*140}))]);
+  case 'water':return Promise.all([hop(3,12),many(9,i=>A(add(X-70+i*18,Y-60,'<path d="M0-9C-7 1-6 8 0 8S7 1 0-9Z" fill="#3fb4dc"/>'),[{transform:'translateY(-30px)',opacity:0},{opacity:1,offset:.2},{transform:'translateY(130px)',opacity:0}],750,{del:(i*5%9)*80,e:'ease-in'}))]);
+  case 'coinIn':return A(add(X+62,Y+62,sacco),[{transform:'translateY(-190px)',opacity:0},{transform:'translateY(0)',opacity:1,offset:.6},{transform:'translateY(-10px)',offset:.8},{transform:'translateY(0)'}],1000);
+  case 'coinOut':$('purse').style.display='none';return A(add(X+62,Y+62,sacco),[{transform:'translate(0,0)',opacity:1},{transform:'translate(130px,-60px) rotate(90deg)',opacity:0}],1000,{e:'ease-in'});
+  case 'whale':return Promise.all([hop(2,20),A(add(X+150,190,balena(0,0,.9)),[{transform:'translateX(420px)'},{transform:'translateX(0)',offset:.7},{transform:'translateX(0)'}],1700,{e:'ease-out'})]);
+  case 'storm':return Promise.all([A(add(X,Y-90,'<ellipse rx="38" ry="16" fill="#4d5b66"/><circle cx="-16" cy="-10" r="17" fill="#6b7a85"/><circle cx="14" cy="-13" r="20" fill="#6b7a85"/><path d="M2 12L-10 34H2L-6 54" stroke="#ffcf3f" stroke-width="5" fill="none"/>'),[{opacity:0,transform:'translateY(-20px)'},{opacity:1,transform:'none',offset:.25},{opacity:1,transform:'translateX(-4px)',offset:.6},{opacity:1,transform:'translateX(4px)',offset:.8},{opacity:0}],1300),
+    A(ac,[{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],250,{it:3,del:400})]);
+  default:return hop();}
+}
+const porte=(chiudi,d)=>Promise.all([['dL',-102],['dR',102]].map(([id,x])=>{const c={transform:'translateX(0)'},a={transform:`translateX(${x}%)`};return A($(id),chiudi?[a,c]:[c,a],d,{e:chiudi?'ease-in':'ease-out'})}));
+function pulisci(){
+  ['actor','flame','dL','dR'].forEach(id=>$(id).getAnimations().forEach(a=>a.cancel()));
+  $('fx').innerHTML='';document.querySelectorAll('.fly').forEach(f=>f.remove());
+  busy=false;FAST=false;document.body.classList.remove('busy','acting');
+}
+const zitto=()=>{try{speechSynthesis.cancel()}catch(_){}$('say').classList.remove('on')};
+async function play(i,btn){
+  if(busy)return;
+  zitto();
+  const st0=st,c=N[st.at].ch[i],o=c[4]||{},r=esito(st,i);
+  const vai=()=>{nota=applica(st,i);save();render();const b=$('choices').querySelector('button');if(b)b.focus({preventScroll:true,focusVisible:false})};
+  if(RM.matches){vai();return}
+  busy=true;document.body.classList.add('busy','acting');btn.classList.add('pick');
+  const pop=(ok,t)=>`<b class="${ok?'':'bad'}">${t}</b>`;
+  btn.insertAdjacentHTML('beforeend',`<span class="pops">${r.mosso?pop(r.d>0,`${ST()}${r.d>0?'+1':'−1'}`):''}${r.ant!==st.ant?pop(r.ant<st.ant,r.ant>st.ant?'antenna più lunga':'antenna più corta'):''}</span>`);
+  try{
+    await wait(300);
+    if(r.ant<st.ant)setAnt(r.ant);
+    await Promise.all([volaStella(r),act(o.a||(r.bugia?'lie':r.d<0?'storm':'hop'),r)]);
+    await wait(120);await porte(true,380);
+    if(st!==st0)return;
+    const vola=o.a==='fly';
+    vai();$('fx').innerHTML='';
+    ['actor','flame'].forEach(id=>$(id).getAnimations().forEach(a=>a.cancel()));
+    document.body.classList.remove('acting');
+    await wait(120);
+    const arrivo=vola?[A($('actor'),[{transform:'translateY(-420px)'},{transform:'translateY(0)',offset:.75},{transform:'scale(1.06,.92)',offset:.86},{transform:'none'}],950,{e:'ease-out'}),A($('flame'),[{opacity:1},{opacity:1,offset:.7},{opacity:0}],900)]:[];
+    await Promise.all([porte(false,560),...arrivo]);
+  }finally{if(st===st0)pulisci()}
+}
+function restart(){zitto();pulisci();st=fresh();nota='';save();render()}
+
+/* ================= I COMANDI ================= */
+let prima=null;
+const apri=(id,b)=>{prima=document.activeElement;$(id).hidden=false;$(b).focus({preventScroll:true});$(id).firstElementChild.scrollTop=0};
+const chiudi=id=>{$(id).hidden=true;if(id==='ov')try{localStorage.setItem(KHELP,'1')}catch(_){}if(prima&&prima.isConnected)prima.focus({preventScroll:true})};
+$('help').addEventListener('click',()=>apri('ov','ovGo'));
+$('ovGo').addEventListener('click',()=>chiudi('ov'));
+$('restart').addEventListener('click',()=>{if(st.log.length)apri('rv','rvNo')});
+$('rvNo').addEventListener('click',()=>chiudi('rv'));
+$('rvYes').addEventListener('click',()=>{chiudi('rv');restart()});
+for(const id of ['ov','rv']){
+  $(id).addEventListener('click',e=>{if(e.target===$(id))chiudi(id)});
+  $(id).addEventListener('keydown',e=>{if(e.key!=='Tab')return;const b=[...$(id).querySelectorAll('button')],k=b.indexOf(document.activeElement);e.preventDefault();b[(k+(e.shiftKey?-1:1)+b.length)%b.length].focus()});
+}
+$('choices').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;b.dataset.r?restart():play(+b.dataset.i,b)});
+document.addEventListener('pointerdown',e=>{if(busy&&!e.target.closest('header'))skipAnim()});
+document.addEventListener('keydown',e=>{
+  const w=['rv','ov'].find(id=>!$(id).hidden);
+  if(w){if(e.key==='Escape')chiudi(w);return}
+  if(busy){skipAnim();return}
+  const b=$('choices').querySelectorAll('button')[+e.key-1];if(b)b.click();
+});
+const say=$('say');
+if(!('speechSynthesis' in window))say.hidden=true;
+say.addEventListener('click',()=>{try{
+  if(say.classList.contains('on')){zitto();return}
+  speechSynthesis.cancel();
+  const n=N[st.at],parti=[n.end||n.h,...[...$('text').querySelectorAll('p,li')].map(x=>x.textContent)];
+  $('choices').querySelectorAll('.ch>span').forEach((x,i)=>parti.push(n.end?x.textContent:`Scelta ${i+1}: ${x.textContent}`));
+  const u=new SpeechSynthesisUtterance(parti.join('. '));u.lang='it-IT';u.rate=.95;
+  const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;
+  u.onend=u.onerror=()=>say.classList.remove('on');say.classList.add('on');speechSynthesis.speak(u);
+}catch(_){say.classList.remove('on')}});
+
+st=load()||fresh();render();
+
+/* L'inquadratura tiene sempre il robot sotto il fumetto */
+const svg=$('svg');
+const fit=()=>{
+  const r=svg.getBoundingClientRect();if(!r.width||!r.height)return;
+  const a=r.width/r.height,m=$('main').getBoundingClientRect(),lato=m.width<r.width*.6&&r.height<330;
+  const f=lato?0:Math.min(.8,Math.max(0,($('main').offsetTop+m.height-$('main').parentElement.querySelector('.stage').offsetTop+6)/r.height));
+  let H=Math.min(1150,Math.max(lato?325:300,(N[st.at].alto||255)/(1-f))),w=H*a;if(w>800){w=800;H=800/a}
+  const x=Math.max(0,Math.min(800-w,lato?470-w*.68:545-w/2));
+  svg.setAttribute('viewBox',`${x.toFixed(1)} ${(400-H).toFixed(1)} ${w.toFixed(1)} ${H.toFixed(1)}`);
+};
+const ro=new ResizeObserver(fit);ro.observe(svg);ro.observe($('main'));pronto=true;fit();
+let visto=null;try{visto=localStorage.getItem(KHELP)}catch(_){}
+if(!visto&&!st.log.length)apri('ov','ovGo');
+}
+</script>
+<script src="../../casa.js"></script>
+</body>
+</html>
