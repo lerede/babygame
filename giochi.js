@@ -17,5 +17,12 @@ const GIOCHI = [
     frase: 'Sei un robottino nello spazio. Accendi dieci stelle e diventa Capitano!',
     colore: '#0f5b6b',
     salvataggio: 'bullone-save-v1'
+  },
+  {
+    id: 'sei-guscio',
+    titolo: 'Sei Guscio',
+    frase: 'Sei una tartarughina di mare. Nuota, sali a respirare e ritrova i tuoi fratellini!',
+    colore: '#b8324f',
+    salvataggio: 'guscio-save-v1'
   }
 ];
