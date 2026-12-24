@@ -6,6 +6,7 @@ Un sito di giochi per bambini. È fatto di pagine statiche: non c'è niente da c
 - `giochi.js`: l'elenco dei giochi mostrati nella home
 - `casa.js`: il pulsante con la casetta che da ogni gioco riporta alla home
 - `giochi/<id>/`: un gioco (`index.html`) e la sua immagine (`copertina.svg`)
+- `staticwebapp.config.json`: impostazioni di Azure Static Web Apps (indirizzi delle cartelle sempre con la barra finale, altrimenti i giochi non trovano `casa.js`)
 
 ## Aggiungere un gioco
 
