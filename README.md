@@ -5,7 +5,12 @@ Un sito di giochi per bambini. È fatto di pagine statiche: non c'è niente da c
 - `index.html`: la home
 - `giochi.js`: l'elenco dei giochi mostrati nella home
 - `casa.js`: il pulsante con la casetta che da ogni gioco riporta alla home
+- `statistiche.js`: conta le visite alla home e ai giochi, senza cookie e senza servizi esterni
+- `statistiche/`: la pagina riservata con i numeri
+- `api/`: le funzioni di Azure che salvano e leggono i conteggi
+- `azure/statistiche.json`: crea su Azure l'archivio dei conteggi e lo collega al sito
 - `giochi/<id>/`: un gioco (`index.html`) e la sua immagine (`copertina.svg`)
+- `staticwebapp.config.json`: impostazioni di Azure Static Web Apps (indirizzi delle cartelle sempre con la barra finale, altrimenti i giochi non trovano `casa.js`)
 
 ## Aggiungere un gioco
 

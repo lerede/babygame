@@ -1,4 +1,4 @@
-/* Aggiunge a un gioco il pulsante con la casetta che riporta alla home di babygame.
+/* Aggiunge a un gioco il pulsante con la casetta che riporta alla home di babygame, e conta la visita (statistiche.js).
    Ogni gioco lo carica con una riga prima di </body>: <script src="../../casa.js"></script> */
 {
   const a = document.createElement('a');
@@ -15,4 +15,7 @@
     a.style.cssText += ';position:fixed;top:10px;left:10px;z-index:40;box-shadow:0 3px 0 #23304f55';
     document.body.append(a);
   }
+  const s = document.createElement('script');
+  s.src = '../../statistiche.js';
+  document.body.append(s);
 }

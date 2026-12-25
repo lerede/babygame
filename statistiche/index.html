@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Statistiche di babygame</title>
+<style>
+:root{color-scheme:light;--sun:#ffd23f;--ink:#23304f;--soft:#5b6680;--bar:#2f7de0;--line:#dfe4ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4f6fb;color:var(--ink);font:500 16px/1.45 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:0 0 16px}
+h2{font-size:18px;margin:0 0 12px}
+section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.tre{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tre div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.tre b{display:block;font-size:30px;line-height:1.15}
+.tre span,.nota,.assi{color:var(--soft);font-size:14px}
+#lettura{margin:0 0 10px;min-height:1.45em}
+#giorni{display:flex;align-items:stretch;height:150px;border-bottom:1px solid var(--soft);touch-action:pan-y}
+#giorni button{flex:1;display:flex;align-items:flex-end;padding:0 1px;border:0;background:none;cursor:pointer}
+#giorni i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0}
+#giorni button[aria-pressed=true]{background:#e6eefb}
+.assi{display:flex;justify-content:space-between;margin-top:6px}
+#giochi{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+#giochi div{display:flex;justify-content:space-between;gap:12px}
+#giochi i{display:block;height:12px;min-width:2px;margin-top:4px;background:var(--bar);border-radius:0 4px 4px 0}
+summary{cursor:pointer;min-height:28px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td,th{text-align:right;padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}
+.go{display:inline-block;background:var(--sun);color:var(--ink);font-weight:700;border-radius:12px;padding:12px 20px;text-decoration:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Statistiche di babygame</h1>
+  <div id="stato" role="status">Carico i numeri…</div>
+  <div id="numeri" hidden>
+    <div class="tre" id="tre"></div>
+    <section>
+      <h2>Visite al giorno, ultimi 30 giorni</h2>
+      <p id="lettura" class="nota" aria-live="polite"></p>
+      <div id="giorni" role="group" aria-label="Visite per giorno"></div>
+      <div class="assi"><span id="primo"></span><span>oggi</span></div>
+    </section>
+    <section>
+      <h2>Quante volte si apre ogni gioco, ultimi 30 giorni</h2>
+      <ul id="giochi"></ul>
+    </section>
+    <section>
+      <details><summary>I numeri giorno per giorno</summary><table><thead><tr><th>Giorno</th><th>Visite</th><th>Giochi aperti</th></tr></thead><tbody id="tabella"></tbody></table></details>
+    </section>
+    <p class="nota">Una visita è un arrivo sul sito da fuori. Chi torna più volte conta ogni volta: senza cookie non sappiamo se è la stessa persona.</p>
+  </div>
+</main>
+<script src="../giochi.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const bello=g=>new Date(g+'T12:00Z').toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'UTC'});
+const num=n=>n.toLocaleString('it-IT');
+const dillo=h=>{$('stato').innerHTML=h};
+
+function mostra({oggi,righe}){
+  const n=new Map(righe.map(r=>[r.giorno+' '+r.pagina,r.n]));
+  const di=(g,p)=>n.get(g+' '+p)||0;
+  const giorni=Array.from({length:30},(_,i)=>new Date(Date.parse(oggi)-(29-i)*864e5).toISOString().slice(0,10));
+  const visite=giorni.map(g=>di(g,'_visite'));
+  const somma=a=>a.reduce((x,y)=>x+y,0);
+  $('tre').innerHTML=[['Oggi',visite[29]],['7 giorni',somma(visite.slice(-7))],['30 giorni',somma(visite)]].map(([t,v])=>`<div><b>${num(v)}</b><span>${t}</span></div>`).join('');
+
+  const max=Math.max(...visite,1);
+  $('giorni').innerHTML=giorni.map((g,i)=>`<button aria-pressed="false" aria-label="${bello(g)}: ${visite[i]} visite"><i style="height:${visite[i]/max*100}%"></i></button>`).join('');
+  $('primo').textContent=bello(giorni[0]);
+  const barre=[...$('giorni').children];
+  const scegli=i=>{barre.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('lettura').textContent=`${bello(giorni[i])}: ${num(visite[i])} ${visite[i]===1?'visita':'visite'}`};
+  barre.forEach((b,i)=>{b.onclick=b.onfocus=b.onpointerenter=()=>scegli(i)});
+  scegli(29);
+
+  const giochi=GIOCHI.map(g=>({t:g.titolo,v:somma(giorni.map(d=>di(d,g.id)))})).sort((a,b)=>b.v-a.v);
+  const top=Math.max(...giochi.map(g=>g.v),1);
+  $('giochi').innerHTML=giochi.map(g=>`<li><div><span>${esc(g.t)}</span><b>${num(g.v)}</b></div>${g.v?`<i style="width:${g.v/top*100}%"></i>`:''}</li>`).join('');
+  $('tabella').innerHTML=giorni.map((g,i)=>`<tr><td>${bello(g)}</td><td>${num(visite[i])}</td><td>${num(somma(GIOCHI.map(x=>di(g,x.id))))}</td></tr>`).reverse().join('');
+  $('stato').hidden=true;$('numeri').hidden=false;
+}
+
+(async()=>{
+  if(location.hostname.endsWith('.github.io'))return dillo('Le statistiche ci sono solo sul sito pubblicato su Azure.');
+  try{
+    const r=await fetch('/api/statistiche');
+    if(r.status===401)return dillo('<p>Questa pagina è riservata.</p><a class="go" href="/.auth/login/github?post_login_redirect_uri=/statistiche/">Entra con GitHub</a>');
+    if(r.status===403)return dillo('<p>Questo account non può vedere le statistiche.</p><a class="go" href="/.auth/logout?post_logout_redirect_uri=/statistiche/">Esci</a>');
+    if(!r.ok)throw r.status;
+    mostra(await r.json());
+  }catch(_){dillo('I numeri non sono disponibili in questo momento. Riprova tra poco.')}
+})();
+}
+</script>
+</body>
+</html>
