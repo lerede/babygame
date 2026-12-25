@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "sito": {
+      "type": "string",
+      "defaultValue": "babygame",
+      "metadata": { "description": "Il nome della Static Web App" }
+    }
+  },
+  "variables": {
+    "archivio": "[concat('babygame', uniqueString(resourceGroup().id))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-01-01",
+      "name": "[variables('archivio')]",
+      "location": "[resourceGroup().location]",
+      "sku": { "name": "Standard_LRS" },
+      "kind": "StorageV2",
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "allowBlobPublicAccess": false
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/tableServices/tables",
+      "apiVersion": "2023-01-01",
+      "name": "[concat(variables('archivio'), '/default/visite')]",
+      "dependsOn": ["[resourceId('Microsoft.Storage/storageAccounts', variables('archivio'))]"]
+    },
+    {
+      "type": "Microsoft.Web/staticSites/config",
+      "apiVersion": "2022-09-01",
+      "name": "[concat(parameters('sito'), '/appsettings')]",
+      "dependsOn": ["[resourceId('Microsoft.Storage/storageAccounts', variables('archivio'))]"],
+      "properties": {
+        "ARCHIVIO": "[concat('DefaultEndpointsProtocol=https;AccountName=', variables('archivio'), ';AccountKey=', listKeys(resourceId('Microsoft.Storage/storageAccounts', variables('archivio')), '2023-01-01').keys[0].value, ';EndpointSuffix=core.windows.net')]"
+      }
+    }
+  ]
+}
