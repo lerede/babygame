@@ -5,6 +5,7 @@ Un sito di giochi per bambini. È fatto di pagine statiche: non c'è niente da c
 - `index.html`: la home
 - `giochi.js`: l'elenco dei giochi mostrati nella home
 - `casa.js`: il pulsante con la casetta che da ogni gioco riporta alla home
+- `statistiche.js`: conta le visite alla home e ai giochi con GoatCounter, senza cookie
 - `giochi/<id>/`: un gioco (`index.html`) e la sua immagine (`copertina.svg`)
 
 ## Aggiungere un gioco
