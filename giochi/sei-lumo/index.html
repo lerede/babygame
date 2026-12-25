@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sei Lumo</title>
+<meta name="claude:search" content="Gioco sulle emozioni in italiano per bambini della scuola primaria. Si è Lumo, una lucciola che riaccende le luci del bosco aiutando sei amici: rabbia, vergogna, gioia, gelosia, tristezza e paura. Si cercano gli indizi nel viso e nel corpo, si dà un nome all'emozione, si sceglie come aiutare e si gioca con respiro, luce e vento. Educazione emotiva, alfabetizzazione emotiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Una sola tavolozza: il viola della notte per i comandi, il giallo della lucciola per i pulsanti; gli altri colori sono quelli delle emozioni */
+:root{color-scheme:light;--viola:#54379a;--fondo:#3b2475;--ink:#2c2350;--soft:#5e5680;--sun:#ffd23f;--chiaro:#f1ecfb;--line:#d9cff0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--viola);color:var(--ink);font:600 18px/1.42 Nunito,system-ui,sans-serif;height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overscroll-behavior:none}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,h2{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.12;letter-spacing:.01em;margin:0}
+
+header{background:var(--viola);color:#fff;padding:8px max(3vw,14px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:28px;white-space:nowrap}
+.hbtns{display:flex;gap:8px}
+.hbtn{background:transparent;color:#fff;border:2px solid #ffffffb0;border-radius:12px;font-weight:800;font-size:15px;min-width:44px;min-height:44px;padding:6px 14px;display:grid;place-items:center}
+.hbtn.ic{width:44px;padding:0}
+.hbtn:hover{background:#ffffff26}
+header button:focus-visible{outline-color:var(--sun)}
+.sm{display:none}
+
+/* La scena */
+.stage{position:relative;overflow:hidden;background:#26336b;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#scena{display:block;position:absolute;inset:0;width:100%;height:100%;outline-offset:-5px}
+#scena:focus{outline:none}
+#scena:focus-visible{outline:4px solid var(--sun)}
+.attivo #scena{touch-action:none;cursor:pointer}
+#cielo{transition:fill 1.4s}
+.indizio{cursor:pointer;outline:none}
+.indizio .p{transform-box:fill-box;transform-origin:center;animation:batti 1.4s ease-in-out infinite}
+.indizio:focus-visible .p{stroke:#2c2350;stroke-width:5}
+.cesp{cursor:pointer;outline:none}
+.cesp .f{transform-box:fill-box;transform-origin:50% 100%;animation:fruscia 1.1s ease-in-out infinite}
+.cesp:focus-visible .f{stroke:#ffd23f;stroke-width:5}
+.salta{animation:salta .7s ease-in-out infinite alternate}
+.trema{animation:trema .22s linear infinite alternate}
+.goccia{animation:cade 1.1s linear infinite}
+.lampo{animation:lampo 3.4s linear infinite}
+.nebbia{animation:scorre 9s ease-in-out infinite alternate}
+.stella{animation:brilla 3s ease-in-out infinite}
+.vento{stroke-dasharray:190 500;animation:soffia 3.4s linear infinite}
+.entra{animation:entra .5s ease both}
+@keyframes brilla{50%{opacity:.15}}
+@keyframes batti{50%{transform:scale(1.22)}}
+@keyframes fruscia{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes salta{to{transform:translateY(-16px)}}
+@keyframes trema{from{transform:translateX(-1.6px)}to{transform:translateX(1.6px)}}
+@keyframes cade{to{transform:translate(-26px,620px)}}
+@keyframes lampo{0%,58%,100%{opacity:0}66%,80%{opacity:1}}
+@keyframes scorre{to{transform:translateX(70px)}}
+@keyframes soffia{from{stroke-dashoffset:690}to{stroke-dashoffset:0}}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
+
+/* Il racconto, sotto la scena */
+main{background:#fff;padding:14px max(3vw,14px) 16px;max-height:62dvh;overflow-y:auto;overscroll-behavior:contain}
+.dentro{max-width:860px;margin:0 auto;position:relative;min-height:128px;display:flex;flex-direction:column;justify-content:center}
+.testo{padding-right:58px}
+main h2{font-size:clamp(23px,3vw,29px);margin-bottom:6px;color:var(--viola)}
+main p{margin:0 0 6px;text-wrap:pretty}
+.tu{background:var(--chiaro);border-radius:14px;padding:8px 14px;font-weight:800;margin:8px 0 0}
+.say{position:absolute;right:0;top:0;width:46px;height:46px;border-radius:50%;border:0;background:var(--sun);display:grid;place-items:center;padding:0;z-index:2}
+.say.on{background:#1d7a4c;color:#fff}
+.az{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#sotto{display:contents}
+main .az,.box .az{position:sticky;z-index:1;bottom:-2px;background:#fff;padding:2px 0}
+.go{flex:1 1 200px;font-weight:800;font-size:19px;background:var(--viola);color:#fff;border:3px solid var(--viola);border-radius:16px;min-height:54px;padding:8px 16px}
+.go:hover{background:var(--fondo);border-color:var(--fondo)}
+.go.alt{background:#fff;color:var(--viola)}
+.go.alt:hover{background:var(--chiaro)}
+.aiuti{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:10px}
+.sc{background:#fff;border:3px solid var(--viola);border-radius:16px;min-height:50px;padding:6px 14px;font-weight:800;font-size:17px;line-height:1.25;text-align:left}
+.sc:hover:not(:disabled){background:var(--chiaro)}
+.sc:disabled{border-color:var(--line);color:var(--soft);cursor:default}
+.emo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:10px}
+.emo.sei{grid-template-columns:repeat(6,1fr)}
+.em{display:flex;align-items:center;gap:9px;background:#fff;border:3px solid var(--line);border-radius:18px;padding:5px 12px 5px 6px;min-height:58px;font-weight:800;font-size:18px;text-align:left}
+.em svg{width:48px;height:48px;flex:none}
+.em:hover:not(:disabled){border-color:var(--c)}
+.em[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,#fff)}
+.em:disabled{opacity:.42;cursor:default}
+.sei .em{flex-direction:column;gap:2px;padding:5px 4px 6px;font-size:16px;text-align:center;justify-content:center}
+.amici{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:8px}
+.am{position:relative;background:var(--chiaro);border:3px solid var(--line);border-radius:18px;padding:4px 4px 6px;font-weight:800;font-size:17px;line-height:1.2}
+.am svg.t{display:block;width:100%;height:74px}
+.am:hover{border-color:var(--viola)}
+.am.ok{background:color-mix(in srgb,var(--c) 30%,#fff);border-color:var(--c)}
+.am .v{position:absolute;right:5px;top:5px;width:25px;height:25px}
+.amici~.az{position:static}
+.punti{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.punti i{width:22px;height:22px;border-radius:50%;border:3px solid var(--viola);background:#fff;transition:background .3s}
+.punti i.si{background:var(--sun)}
+.chip{border-radius:12px;border:3px dashed var(--line);padding:4px 13px;font-weight:800;min-height:38px;min-width:52px;text-align:center;color:var(--soft)}
+.chip.si{border:3px solid var(--sun);background:#fff6d3;color:var(--ink)}
+.eco{background:#fff6d3;border-radius:14px;padding:7px 14px;margin:8px 0 0}
+
+.ov{position:fixed;inset:0;z-index:50;background:#2c2350b8;display:grid;place-items:center;padding:14px;overflow-y:auto}
+.box{background:#fff;border-radius:26px;max-width:540px;width:100%;max-height:100%;overflow-y:auto;padding:clamp(18px,4vw,28px)}
+.box h2{font-size:clamp(27px,5vw,34px);color:var(--viola);margin-bottom:8px}
+.box li{margin:0 0 9px}.box ol{margin:10px 0;padding-left:26px}.box li::marker{font-weight:800;color:var(--viola)}
+.box{padding-bottom:0}.box .az{bottom:0;padding:6px 0 clamp(14px,4vw,24px)}
+.box .nota{color:var(--soft);font-size:16px}
+
+@media(max-width:760px){header{padding:6px 12px}h1{font-size:22px}.lg{display:none}.sm{display:inline}.hbtn{width:44px;padding:0;font-size:20px}.hbtns{gap:6px}
+ body{font-size:17px;line-height:1.36}main{padding:12px 14px 14px}
+ .emo{grid-template-columns:1fr 1fr}.emo.sei,.amici{grid-template-columns:repeat(3,1fr)}.am svg.t{height:62px}.sei .em{min-height:0;padding:2px 2px 5px}.sei .em svg{width:42px;height:42px}.go{font-size:18px;min-height:50px}}
+@media(max-width:380px){.em{font-size:16px;gap:6px;padding-right:4px}.em svg{width:40px;height:40px}h1{font-size:18px}.hbtns{gap:4px}}
+/* Telefono sdraiato: il racconto sta di fianco */
+@media(max-height:520px) and (min-width:560px){body{grid-template-columns:minmax(0,1fr) minmax(300px,46%);grid-template-rows:auto minmax(0,1fr);font-size:16px;line-height:1.32}header{grid-column:1/-1;padding:3px 12px}main{max-height:none;padding:10px 14px}.dentro{min-height:100%}main h2{font-size:21px}.am svg.t{height:44px}.go{min-height:46px;font-size:17px}.emo{grid-template-columns:1fr 1fr}.em{min-height:48px;font-size:16px}.em svg{width:36px;height:36px}.emo.sei,.amici{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.vento{stroke-dasharray:none}.lampo{opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sei Lumo</h1>
+  <div class="hbtns">
+    <button class="hbtn" id="bAmici" type="button" aria-label="Torna agli amici" hidden><span class="lg">Gli amici</span><span class="sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" style="display:block"><path d="M2 13C2 0 22 0 22 13ZM9 14h6l1 8H8Z" fill="currentColor"/></svg></span></button>
+    <button class="hbtn" id="bHelp" type="button" aria-label="Come si gioca"><span class="lg">Come si gioca</span><span class="sm" aria-hidden="true">?</span></button>
+    <button class="hbtn ic" id="bSuoni" type="button" aria-label="Suoni" aria-pressed="true"></button>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <svg id="scena" role="group" aria-label="La scena">
+    <defs>
+      <radialGradient id="gLuce"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+      <radialGradient id="gPalla"><stop offset="0" stop-color="#fff" /><stop offset=".45" stop-color="#ffe684"/><stop offset="1" stop-color="#ffc21f"/></radialGradient>
+      <g id="aloni"></g>
+      <mask id="mLuce" maskUnits="userSpaceOnUse" x="-1600" y="-1600" width="3200" height="2400"><rect x="-1600" y="-1600" width="3200" height="2400" fill="#fff"/><circle id="buco" r="105" fill="url(#gLuce)"/></mask>
+    </defs>
+    <rect id="cielo" x="-1600" y="-1600" width="3200" height="2400" fill="#26336b"/>
+    <g id="fondo"></g><g id="meteo"></g><g id="pers"></g><g id="gioco"></g><g id="buio"></g><g id="lumo"></g><g id="sopra"></g>
+  </svg>
+</div>
+
+<main id="main"><div class="dentro">
+  <button class="say" id="say" type="button" aria-label="Leggi ad alta voce"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  <div class="testo" id="testo" aria-live="polite"></div>
+  <div id="sotto"></div>
+</div></main>
+
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT"><div class="box">
+  <h2 id="ovT">Come si gioca</h2>
+  <p>Sei Lumo, una lucciola. Nel bosco si sono spente le luci, e si riaccendono solo con le emozioni: <b>ognuna ha il suo colore.</b></p>
+  <ol><li><b>Guarda.</b> Tocca i cerchi gialli e trova gli indizi nel viso e nel corpo.</li><li><b>Dai un nome.</b> Che emozione è?</li><li><b>Aiuta.</b> Scegli che cosa fare e prova insieme al tuo amico.</li></ol>
+  <p>Se qualcosa non funziona, guarda che cosa succede e riprova.</p>
+  <p class="nota">Il pulsante giallo legge ad alta voce. Le luci accese si salvano su questo dispositivo.</p>
+  <div class="az"><button class="go" id="ovOk" type="button">Ho capito</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const {min,max,abs,hypot,sin,cos,PI}=Math;
+const lim=(v,a,b)=>max(a,min(b,v));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const INK='#2c2350';
+
+/* ================= LE EMOZIONI ================= */
+const EMO={
+rabbia:{n:'Rabbia',c:'#ff5050',col:'rossa',cielo:'#743350',s:'La tua luce è rossa e scotta. Prova a fare tre respiri lenti, poi racconta che cosa è successo.'},
+vergogna:{n:'Vergogna',c:'#ff9330',col:'arancione',cielo:'#80485e',s:'La tua luce è arancione, come le guance calde. Capita proprio a tutti: prova a dirlo a un amico.'},
+gioia:{n:'Gioia',c:'#ffd23f',col:'gialla',cielo:'#38589e',s:'La tua luce è gialla e brilla forte! Con chi vuoi dividere un po’ della tua gioia?'},
+gelosia:{n:'Gelosia',c:'#57c559',col:'verde',cielo:'#2d6664',s:'La tua luce è verde. A chi vuoi bene? Prova a dirgli: «Mi piacerebbe stare un po’ con te».'},
+tristezza:{n:'Tristezza',c:'#4b9cf5',col:'blu',cielo:'#3b5788',s:'La tua luce è blu. Puoi piangere, chiedere un abbraccio o stare vicino a chi ti vuole bene.'},
+paura:{n:'Paura',c:'#a56be8',col:'viola',cielo:'#4b3f80',s:'La tua luce è viola e trema un po’. Cerca qualcuno di cui ti fidi e guardate insieme.'}
+};
+const ORD=Object.keys(EMO);
+const NOTTE='#26336b',SERENO='#4865b4';
+
+/* ================= I DISEGNI ================= */
+const caso=(n,f)=>Array.from({length:n},(_,i)=>f(i,((i*0.61803)%1),((i*0.7548)%1))).join('');
+const L=(d,w,c=INK,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const O=(x,y,rx,ry,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
+/* Il viso: d = distanza degli occhi, y = altezza degli occhi, m = altezza della bocca */
+function viso(e,{d=17,y=0,m=22}={}){
+  const oc=(r,px,py,pr=r*.56)=>[-1,1].map(s=>C(s*d,y,r,'#fff')+C(s*d+px,y+py,pr,INK)+C(s*d+px+pr*.35,y+py-pr*.4,pr*.34,'#fff')).join('');
+  const guance=(o=.55,r=7)=>[-1,1].map(s=>O(s*(d+10),y+15,r*1.25,r,'#ff6f6f',`opacity="${o}"`)).join('');
+  switch(e){
+  case 'gioia':return guance()+L(`M${-d-8} ${y+3}q8-13 16 0M${d-8} ${y+3}q8-13 16 0`,4.5)+`<path d="M-15 ${m-5}H15Q13 ${m+15} 0 ${m+15}Q-13 ${m+15}-15 ${m-5}Z" fill="#7a1f3d"/><path d="M-9 ${m+10}Q0 ${m+1} 9 ${m+10}Q0 ${m+18}-9 ${m+10}Z" fill="#ff7f94"/><path d="M-13 ${m-5}H13V${m-1}H-13Z" fill="#fff"/>`;
+  case 'tristezza':return oc(8.5,-1,2.5)+L(`M${-d-9} ${y-8}L${-d+7} ${y-16}M${d+9} ${y-8}L${d-7} ${y-16}`,4.5)+L(`M-11 ${m+7}Q0 ${m-5} 11 ${m+7}`,4.5)+`<path d="M${d+5} ${y+8}q9 13 0 17q-9-4 0-17Z" fill="#3f9ff0" stroke="#fff" stroke-width="1.5"/>`;
+  case 'rabbia':return guance(.75,8)+oc(8.5,0,1)+L(`M${-d-11} ${y-15}L${-d+9} ${y-6}M${d+11} ${y-15}L${d-9} ${y-6}`,6.5)+`<path d="M-15 ${m-3}H15V${m+9}H-15Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`+L(`M-5 ${m-2}V${m+8}M5 ${m-2}V${m+8}M-14 ${m+3}H14`,2.4);
+  case 'paura':return oc(12,0,0,3.6)+L(`M${-d-9} ${y-18}q8-7 15-5M${d+9} ${y-18}q-8-7-15-5`,4)+`<path d="M-10 ${m+8}Q-10 ${m-3} 0 ${m-3}Q10 ${m-3} 10 ${m+8}q-5-3-10 0q-5 3-10 0Z" fill="#7a1f3d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  case 'vergogna':return guance(1,10)+[-1,1].map(s=>C(s*d,y,8.5,'#fff')+C(s*d-2.5,y+4.5,4.5,INK)+`<path d="M${s*d-10} ${y-1}A10 10 0 0 1 ${s*d+10} ${y-1}Z" fill="#0003"/>`+L(`M${s*d-9} ${y-1}h18`,3)).join('')+L(`M${-d-8} ${y-12}l14-5M${d+8} ${y-12}l-14-5`,3.6)+L(`M-9 ${m+3}q4-5 8 0t9 0`,4);
+  case 'gelosia':return oc(8.5,4.5,-1)+L(`M${-d-10} ${y-11}L${-d+9} ${y-9}M${d-9} ${y-13}Q${d+2} ${y-22} ${d+11} ${y-15}`,5)+L(`M-4 ${m+5}Q6 ${m-3} 14 ${m+3}`,4.5);
+  case 'soffio':return guance(.7,9)+L(`M${-d-8} ${y}q8 7 16 0M${d-8} ${y}q8 7 16 0`,4)+O(0,m+3,6,7,'#7a1f3d');
+  case 'dentro':return guance(.7,9)+L(`M${-d-8} ${y}q8 7 16 0M${d-8} ${y}q8 7 16 0`,4)+L(`M-5 ${m+2}h10`,4);
+  case 'dolce':return guance()+oc(8.5,-1,1)+L(`M${-d-8} ${y-11}l13-4M${d+8} ${y-11}l-13-4`,3.4)+L(`M-8 ${m}q8 7 16 0`,4.2);
+  default:return guance()+oc(8.5,0,0)+L(`M-11 ${m-1}q11 11 22 0`,4.5);
+  }
+}
+const faccina=e=>`<svg viewBox="-42 -42 84 84" aria-hidden="true"><circle r="40" fill="${EMO[e].c}"/><path d="M28-28A40 40 0 0 1-28 28Q26 22 28-28Z" fill="#0001"/>${viso(e,{y:-5,m:15})}</svg>`;
+
+/* Le braccia dicono l'emozione quanto il viso */
+function braccia(e,c){
+  const b=(d,...m)=>L(d,14,c)+m.map(([x,y])=>C(x,y,9.5,c)).join('');
+  switch(e){
+  case 'gioia':return b('M-28-64Q-50-78-54-104M28-64Q50-78 54-104',[-55,-108],[55,-108]);
+  case 'rabbia':return b('M-28-62Q-50-56-48-36M28-62Q50-56 48-36',[-47,-30],[47,-30])+[-47,47].map(x=>C(x,-29,12.5,c)+L(`M${x-5}-35v7M${x}-36v8M${x+5}-35v7`,2.2)).join('');
+  case 'tristezza':return b('M-28-58Q-38-40-34-18M28-58Q38-40 34-18',[-34,-15],[34,-15]);
+  case 'paura':return b('M-28-58Q-46-62-20-78M28-58Q46-62 20-78',[-14,-80],[14,-80]);
+  case 'vergogna':return b('M-28-60Q-40-38-10-34M28-60Q40-38 10-34',[-6,-34],[7,-33]);
+  case 'gelosia':return b('M-28-60Q-38-40 14-42M28-60Q38-44-14-50',[17,-42],[-17,-51]);
+  default:return b('M-28-60Q-44-46-42-28M28-60Q44-46 42-28',[-42,-26],[42,-26]);
+  }
+}
+const spine=(n,r,R,cx,cy,a0,a1)=>{let d='';for(let i=0;i<=n*2;i++){const a=a0+(a1-a0)*i/(n*2),q=i%2?R:r;d+=(i?'L':'M')+(cx+cos(a)*q).toFixed(1)+' '+(cy+sin(a)*q).toFixed(1)}return d+'Z'};
+/* p pelo, q pelo scuro, v vestito, w vestito scuro, mu muso */
+const AM={
+orso:{p:'#c07a43',q:'#97592c',v:'#2f7de0',w:'#1f5cb0',f:{y:-120,m:-92},
+ dietro:()=>C(-36,-150,17,'#c07a43')+C(36,-150,17,'#97592c')+C(-36,-150,9,'#f0c08a')+C(36,-150,9,'#e0a870'),
+ muso:'<ellipse cy="-94" rx="25" ry="20" fill="#f3d2a5"/><path d="M-8-106H8Q8-97 0-96Q-8-97-8-106Z" fill="#2c2350"/>',m:4},
+coniglia:{p:'#f7ece4',q:'#dfcabf',v:'#e86a9a',w:'#c44b7b',f:{y:-120,m:-92},
+ dietro:e=>e==='tristezza'||e==='dolce'?'<path d="M-24-148C-52-172-84-142-76-92C-60-86-48-112-34-130Z" fill="#f7ece4"/><path d="M-36-146C-56-154-72-130-69-104C-60-108-52-124-40-136Z" fill="#f3a9bd"/><path d="M24-148C52-172 84-142 76-92C60-86 48-112 34-130Z" fill="#dfcabf"/><path d="M36-146C56-154 72-130 69-104C60-108 52-124 40-136Z" fill="#e88fa9"/>'
+  :'<path d="M-32-140C-48-196-34-220-20-216C-6-212-4-176-8-148Z" fill="#f7ece4"/><path d="M-27-152C-34-190-28-206-21-205C-13-203-13-176-15-154Z" fill="#f3a9bd"/><path d="M32-140C48-196 34-220 20-216C6-212 4-176 8-148Z" fill="#dfcabf"/><path d="M27-152C34-190 28-206 21-205C13-203 13-176 15-154Z" fill="#e88fa9"/>',
+ muso:'<path d="M-6-105H6L0-98Z" fill="#e86a9a" stroke="#e86a9a" stroke-width="3" stroke-linejoin="round"/>',m:2},
+gufo:{p:'#8f6f5a',q:'#6d5242',v:'#ffd23f',w:'#e0a91c',f:{d:20,y:-122,m:-88},
+ dietro:e=>e==='paura'?'<path d="M-40-140L-46-188L-14-156ZM40-140L46-188L14-156Z" fill="#6d5242"/>':'<path d="M-42-134L-54-168L-18-154ZM42-134L54-168L18-154Z" fill="#6d5242"/>',
+ muso:'<circle cx="-20" cy="-121" r="23" fill="#ecd9bd"/><circle cx="20" cy="-121" r="23" fill="#ecd9bd"/><ellipse cy="-86" rx="22" ry="15" fill="#ecd9bd"/><path d="M-7-108H7L0-95Z" fill="#ff9330" stroke="#ff9330" stroke-width="3" stroke-linejoin="round"/>',m:1},
+riccio:{p:'#f3cf9f',q:'#d9ab74',v:'#2fa58c',w:'#1f7f6b',f:{y:-116,m:-88},
+ dietro:()=>`<path d="${spine(15,57,73,0,-112,PI*.78,PI*2.22)}" fill="#6b4a35"/><path d="${spine(11,40,56,0,-40,PI*.7,PI*2.3)}" fill="#6b4a35"/><path d="${spine(13,48,61,0,-114,PI*.85,PI*2.15)}" fill="#8b6347"/>`,
+ davanti:'<path d="M-45-124Q-40-162 0-162Q40-162 45-124Q34-142 23-134Q12-148 0-136Q-12-148-23-134Q-34-142-45-124Z" fill="#8b6347"/>',
+ muso:C(0,-101,7,INK)+C(-2,-103,2,'#fff'),m:3},
+topo:{p:'#aeb6c9',q:'#8790a8',v:'#ee4b4b',w:'#c23333',f:{y:-116,m:-88},
+ dietro:()=>L('M24-14Q66-4 62-34T84-52',6,'#d98fa0')+C(-44,-150,29,'#aeb6c9')+C(44,-150,29,'#8790a8')+C(-44,-150,18,'#f5b5c3')+C(44,-150,18,'#e59bae'),
+ muso:C(0,-102,6.5,'#e0567c'),m:3},
+rana:{p:'#7ccb4f',q:'#57a534',v:'#9159d1',w:'#6f3cad',f:{d:26,y:-150,m:-104},
+ dietro:()=>C(-26,-148,19,'#7ccb4f')+C(26,-148,19,'#57a534'),muso:'<ellipse cy="-92" rx="34" ry="18" fill="#b5e58f"/>',m:0}
+};
+/* Un amico intero, con i piedi in (0,0); alto circa 165 */
+function amico(t,e,testa){
+  const a=AM[t];
+  return (testa?'':O(0,0,44,7,'#0002')+O(-17,-6,16,9,a.q)+O(17,-6,16,9,a.q))
+  +a.dietro(e)
+  +(testa?'':`<path d="M0-82C28-82 37-52 36-30Q34-8 0-8Q-34-8-36-30C-37-52-28-82 0-82Z" fill="${a.v}"/><path d="M12-80C30-74 37-50 36-30Q34-8 4-8Q26-30 12-80Z" fill="${a.w}"/>`)
+  +`<path d="M0-162C32-162 48-140 48-114C48-88 28-72 0-72C-28-72-48-88-48-114C-48-140-32-162 0-162Z" fill="${a.p}"/><path d="M24-156C40-148 48-132 48-114C48-88 28-72 0-72Q48-90 24-156Z" fill="${a.q}" opacity=".6"/>`
+  +(a.davanti||'')+a.muso+viso(e,a.f)+(testa?'':braccia(e,a.p));
+}
+/* Lumo: la luce prende il colore delle emozioni che gli passiamo */
+$('aloni').outerHTML=[['base','#ffeda0'],...ORD.map(e=>[e,EMO[e].c])].map(([k,c])=>`<radialGradient id="al_${k}"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset=".45" stop-color="${c}" stop-opacity=".38"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+const alone=(k,x=0,y=0,q=130)=>C(x,y,q,`url(#al_${k})`);
+function lumo(e,luci=[]){
+  const n=luci.length,c=n?EMO[luci[n-1]].c:'#ffe680';
+  return (n<2?alone(luci[0]||'base',0,18):luci.map((l,i)=>alone(l,cos(i/n*2*PI-PI/2)*52,18+sin(i/n*2*PI-PI/2)*52,115)).join(''))
+  +'<g fill="#e8f4ff" stroke="#fff" stroke-width="2" opacity=".8"><path d="M-14 14C-44-26-86-18-80 8C-76 28-40 34-14 22Z"/><path d="M14 14C44-26 86-18 80 8C76 28 40 34 14 22Z"/></g>'
+  +`<path d="M0 8C24 8 29 34 22 50Q12 66 0 66Q-12 66-22 50C-29 34-24 8 0 8Z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M-25 34Q0 44 25 34M-22 49Q0 58 22 49" stroke="#fff" stroke-width="3" fill="none" opacity=".75"/>`
+  +L('M-14-44Q-20-66-34-68M14-44Q20-66 34-68',4.5,'#6a4fb0')+C(-35,-68,6,c)+C(35,-68,6,c)
+  +`<circle cy="-14" r="37" fill="#6a4fb0"/><path d="M20-45A37 37 0 0 1 8 22Q34-4 20-45Z" fill="#543c94"/><path d="M0-34C24-46 34-22 32-8C30 12 14 19 0 19C-14 19-30 12-32-8C-34-22-24-46 0-34Z" fill="#ffeccb"/>`
+  +`<g transform="translate(0 -9) scale(.86)">${viso(e,{y:-4,m:15})}</g>`;
+}
+const testina=(t,e)=>`<svg class="t" viewBox="-86 -222 172 154" aria-hidden="true">${amico(t,e,1)}</svg>`;
+
+/* Le ombre del bosco sono scure e trasparenti: vanno bene con ogni cielo */
+const colline=(a,b,c)=>`<path d="M-1600-60Q-900-190-420-90T300-110T1600-80V800H-1600Z" fill="${a}"/><path d="M-1600-20Q-700-110-160-40T700-60T1600-30V800H-1600Z" fill="${b}"/><path d="M-1600 0Q-500-26 0-12T1600-6V800H-1600Z" fill="${c}"/>`;
+const PRATO=['#3f8f78','#378068','#2d6d57'],BUIO=['#2b5a66','#244f58','#1d434a'];
+const tronco=(x,k,o)=>`<path transform="translate(${x} 0) scale(${k})" opacity="${o}" d="M-26 0Q-14-150-18-250C-80-240-120-290-90-340C-130-390-80-450-30-440C0-490 70-470 76-430C130-420 130-350 92-325C100-275 50-240 16-252Q12-150 28 0Z" fill="#0b1540"/>`;
+const bosco=caso(46,(i,a,b)=>`<circle class="${i%3?'':'stella'}" style="animation-delay:${-i}s" cx="${(a*1900-950).toFixed()}" cy="${(-150-b*620).toFixed()}" r="${1.5+i%3}" fill="#fff" opacity=".75"/>`)
+ +tronco(-205,1,.24)+tronco(215,1.12,.24)+tronco(-420,1.3,.32)+tronco(440,1.25,.32)+tronco(-660,1.1,.24)+tronco(680,1.3,.24)+tronco(-880,1.3,.3)+tronco(900,1.1,.3);
+/* I funghi sono i lampioni del bosco */
+const fungo=(x,y,k,e,cl='')=>`<g transform="translate(${x} ${y}) scale(${k})">${e?`<g class="${cl}">${alone(e,0,-55,95)}</g>`:''}<path d="M-13 0Q-8-24-11-46H11Q8-24 13 0Q0 6-13 0Z" fill="${e?'#fff3dc':'#6f7ba3'}"/><path d="M-38-42C-40-96 40-96 38-42Q0-30-38-42Z" fill="${e?EMO[e].c:'#4d598a'}"/><g fill="${e?'#fff':'#6f7ba3'}" opacity=".85"><circle cx="-16" cy="-58" r="6.5"/><circle cx="5" cy="-70" r="7.5"/><circle cx="21" cy="-54" r="5"/></g></g>`;
+const blocco=(x,y,r,c,l)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-19" y="-38" width="38" height="38" rx="6" fill="${c}"/><rect x="-12" y="-31" width="24" height="24" rx="4" fill="#fff" opacity=".85"/>${l}</g>`;
+const COLB=['#3f8fe5','#ffd23f','#4fb551','#ff9330','#9159d1'];
+const cesp=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path class="f" d="M-46 6C-62-10-50-36-34-36C-30-62 4-64 12-46C34-56 52-32 44-20C58-6 48 6 46 6Z" fill="#3f8f3a"/></g>`;
+const bici='<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#2c2350" stroke-width="6"><circle cx="-42" cy="-28" r="25"/><circle cx="42" cy="-28" r="25"/></g><path d="M-42-28L-20-66H24L42-28M-20-66L4-28H-42M24-66L4-28" stroke="#ee4b4b" stroke-width="7"/><path d="M-26-80L-20-66M24-66L19-88H32" stroke="#2c2350" stroke-width="6"/><path d="M-38-82H-16" stroke="#2c2350" stroke-width="9"/></g>';
+const aqui=(c,c2)=>`<path d="M0-46L32 0L0 46L-32 0Z" fill="${c}"/><path d="M0-46L32 0L0 46Z" fill="${c2}"/><path d="M0-46V46M-32 0H32" stroke="#fff" stroke-width="3"/>`;
+
+/* Il tempo che fa: ogni emozione ha il suo, e si possono sommare */
+const nubi=(c,y,k=1)=>[-560,-300,-60,180,430,640].map((x,i)=>`<path transform="translate(${x} ${y+(i%2)*16}) scale(${1.7*k})" d="M-50 32C-78 32-84-4-56-12C-60-42-24-56-8-38C8-60 50-48 46-18C78-18 80 32 50 32Z" fill="${c}"/>`).join('');
+const METEO={
+rabbia:()=>nubi('#3c2748',-385)+[-170,150,-420,400].map((x,i)=>`<path class="lampo" style="animation-delay:${-i*1.3}s" transform="translate(${x} -330)" d="M10-6L-16 46H4L-8 92L30 30H10L24-6Z" fill="#ffd23f"/>`).join(''),
+vergogna:()=>alone('vergogna',0,-150,430)+nubi('#a8626a',-400,.7),
+gioia:()=>caso(34,(i,a,b)=>`<path class="stella" style="animation-delay:${-i*.4}s" transform="translate(${(a*1100-550).toFixed()} ${(-90-b*330).toFixed()}) scale(${.6+i%3*.3})" d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z" fill="#ffd23f"/>`),
+gelosia:()=>[[-330,1],[-250,.8],[-150,1.1],[-60,.9]].map(([y,k],i)=>L(`M-600 ${y}H${60+i*30}q46 0 46-26t-26-24t-20 22M-700 ${y+26}H${300-i*40}`,7,'#7fd67c',`class="vento" opacity=".75" style="animation-delay:${-i*.9}s"`)).join(''),
+tristezza:()=>nubi('#2c4270',-395)+caso(80,(i,a,b)=>`<path class="goccia" style="animation-delay:${(-b*1.1).toFixed(2)}s" d="M${(a*1500-750).toFixed()}-420l-2 17" stroke="#8cc4ff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`),
+paura:()=>caso(9,(i,a,b)=>`<ellipse class="nebbia" style="animation-delay:${-i}s" cx="${(a*1100-550).toFixed()}" cy="${-30-i*42}" rx="230" ry="22" fill="#cdbcf0" opacity=".22"/>`)
+};
+
+/* ================= GLI AMICI E LE LORO STORIE =================
+   st storia, ind indizi [x, y, testo], no perché non è quell'emozione, ok l'aiuto giusto, ko gli altri con quello che succede */
+const E={
+rabbia:{chi:'Tito',t:'orso',h:'La torre di Tito',
+ st:['Tito ha costruito una torre altissima. Lilla è passata di corsa e… patatrac!','Adesso litigano. «L’hai fatto apposta!» «Non è vero!»'],
+ ind:[[0,-139,'Sopracciglia giù'],[0,-86,'Denti stretti'],[-50,-30,'Pugni chiusi']],
+ no:{tristezza:'Forse è anche un po’ triste. Ma guarda i pugni: sono chiusi forte.',gioia:'Chi è contento non stringe i denti così. Riguarda la bocca!',paura:'Chi ha paura apre gli occhi e si fa piccolo. Tito invece stringe i pugni.'},
+ si:'Tito sente caldo, come una pentola che bolle.',
+ ok:'Respirare piano insieme a lui',ko:[['Dirgli: «Calmati subito!»','Tito urla ancora più forte. Nessuno si calma a comando.'],['Far cadere anche i cubi di Lilla','Adesso sono arrabbiati in due, e la torre è ancora per terra.']],
+ fine:'Ora Tito riesce a dirlo: «La torre era importante per me». Lilla chiede scusa e la rifanno insieme.',
+ le:'La rabbia ti avvisa che qualcosa non va. Puoi dirlo a parole, senza fare male a nessuno.',tu:'E tu, che cosa fai quando ti arrabbi?',dopo:'calma'},
+vergogna:{chi:'Spillo',t:'riccio',h:'L’interrogazione',
+ st:['Oggi interrogano Spillo. Alza la mano, vuole chiamare la maestra e gli scappa: «Mamma!»','Tutta la classe ride. Spillo vorrebbe sparire.'],
+ ind:[[28,-101,'Guance rosse'],[-17,-124,'Occhi bassi'],[0,-34,'Mani che si nascondono']],
+ no:{rabbia:'Le guance sono rosse, è vero. Ma Spillo guarda per terra, e le mani non sono pugni.',gioia:'Gli altri ridono, lui no. Guarda i suoi occhi.',gelosia:'Spillo non pensa a un altro. Vuole solo che nessuno lo guardi.'},
+ si:'Si sente quando pensiamo di aver fatto una figuraccia. Spillo crede che capiti solo a lui.',
+ ok:'Chiedere se è successo anche ad altri',ko:[['Raccontarlo a tutta la scuola','Spillo si chiude ancora di più. Adesso lo sanno proprio tutti.'],['Far finta di non vederlo','Spillo resta solo, e pensa: «È successo soltanto a me».']],
+ fine:'Spillo scoppia a ridere: allora capita proprio a tutti!',
+ le:'La vergogna fa venire voglia di nascondersi. Se un amico si vergogna, non prenderlo in giro: fagli compagnia.',tu:'E tu, hai una figuraccia buffa da raccontare?',dopo:'gioia'},
+gioia:{chi:'Lilla',t:'topo',h:'Senza rotelle!',
+ st:['Lilla ha tolto le rotelle alla bici. È caduta, si è rialzata, ha riprovato…','E oggi ce l’ha fatta! Vorrebbe abbracciare tutto il bosco.'],
+ ind:[[-17,-122,'Occhi che ridono'],[0,-82,'Un gran sorriso'],[55,-108,'Braccia in alto']],
+ no:{paura:'Forse prima di partire ne aveva. Ma adesso guarda che sorriso!',tristezza:'Le braccia di chi è triste stanno giù. Le sue sono in alto!',rabbia:'Anche con la rabbia ci si agita. Ma guarda la bocca di Lilla.'},
+ si:'È leggera, e fa venire voglia di saltare. Lilla ne ha così tanta che non sa dove metterla.',
+ ok:'Festeggiare con lei e chiamare gli altri',ko:[['Dirle: «Che esagerata!»','Lilla abbassa le braccia. La sua gioia si è fatta piccola piccola.'],['Andare via, tanto sta bene','Lilla si guarda intorno. E adesso a chi lo racconta?']],
+ fine:'Adesso fanno festa in cinque. E di gioia ce n’è ancora!',
+ le:'La gioia si può dividere. E ogni volta che la dividi diventa più grande.',tu:'E tu, qual è la cosa più bella che ti è successa questa settimana?',dopo:'gioia'},
+gelosia:{chi:'Rina',t:'rana',h:'L’amico di Rina',
+ st:['Tito è il migliore amico di Rina. Oggi però fa volare l’aquilone con Lilla.','«E se adesso non vuole più giocare con me?»'],
+ ind:[[26,-152,'Occhi di lato'],[5,-100,'Bocca storta'],[0,-45,'Braccia incrociate']],
+ no:{gioia:'L’aquilone è bello, ma la bocca di Rina è storta. Non sembra contenta.',paura:'Un po’ di paura c’è: quella di perdere un amico. Ma guarda gli occhi: non si staccano da Tito.',vergogna:'Rina non si nasconde. Guarda bene dove vanno i suoi occhi.'},
+ si:'Si sente quando temiamo che qualcuno a cui vogliamo bene preferisca un altro.',
+ ok:'Aiutarla a dire: «Posso giocare anch’io?»',ko:[['Dire a Tito: «O lei o Lilla!»','Tito ci resta male. Lui vuole bene a tutte e due.'],['Tagliare il filo dell’aquilone','L’aquilone vola via. Adesso sono tristi in tre.']],
+ poi:'«Certo!» dice Tito, e insieme fanno un altro aquilone.',
+ fine:'Due aquiloni nel cielo! Rina ride con Tito, e anche con Lilla.',
+ le:'La gelosia ti dice quanto tieni a qualcuno. Un amico può voler bene a più persone insieme.',tu:'E tu, ti è mai capitato con un amico o con un fratello?',dopo:'gioia'},
+tristezza:{chi:'Nina',t:'coniglia',h:'Fuori dal gioco',
+ st:['Nina voleva giocare a palla. «Siamo già abbastanza», le hanno detto.','Adesso li guarda da lontano, da sola.'],
+ ind:[[-64,-124,'Orecchie giù'],[23,-104,'Una lacrima'],[-34,-24,'Braccia molli']],
+ no:{rabbia:'A volte si sentono insieme. Ma guarda le braccia: sono molli, non fanno pugni.',paura:'Nina non vuole scappare. Vorrebbe essere là, a giocare.',vergogna:'Nina non ha sbagliato niente. È rimasta fuori, e le dispiace.'},
+ si:'Arriva quando ci manca qualcuno o qualcosa. A Nina manca giocare con gli altri.',
+ ok:'Restarle vicino, anche in silenzio',ko:[['Dirle: «Dai, non piangere!»','Nina si asciuga gli occhi, ma dentro è triste come prima.'],['Raccontarle subito una barzelletta','Nina prova a sorridere, ma adesso non le va. Forse dopo.']],
+ poi:'Nina piange un po’, e va bene così.',
+ fine:'Nina ti racconta tutto. Poi andate insieme dagli altri: «Posso giocare anch’io?» «Certo, vieni in porta!»',
+ le:'Piangere non è da piccoli: fa bene a tutti. E se vedi qualcuno che resta fuori, puoi chiamarlo tu.',tu:'E tu, da chi vai quando hai bisogno di un abbraccio?',dopo:'dolce'},
+paura:{chi:'Ugo',t:'gufo',h:'Tre ombre nella stanza',
+ st:['La luce si è spenta anche nella cameretta di Ugo. Un gufo che non ama il buio? Succede!','Lì in fondo ci sono tre ombre. Sembrano mostri…'],
+ ind:[[-20,-124,'Occhi spalancati'],[0,-82,'Ali davanti alla bocca'],[42,-172,'Ciuffi dritti']],
+ no:{tristezza:'Ugo non piange. Guarda i suoi occhi: sono spalancati!',rabbia:'Le ali non sono pugni: coprono la bocca. Ugo si fa piccolo piccolo.',gioia:'Ha la bocca aperta, ma non è una risata. Guarda i ciuffi!'},
+ si:'Il cuore batte forte e il corpo si prepara a scappare.',
+ ok:'Guardare le ombre insieme, con la luce',ko:[['Dirgli: «I mostri non esistono!»','Ugo trema ancora. Le ombre sono sempre lì, e lui le vede.'],['Fare «Buh!» per ridere','Ugo fa un salto altissimo. Per lui non è uno scherzo.']],
+ fine:'Un cappotto, un orsacchiotto e un ramo! Ugo può andare a dormire tranquillo.',
+ le:'La paura prova a proteggerti. Quando è troppo grande, guarda bene insieme a qualcuno di cui ti fidi.',tu:'E tu, che cosa ti aiuta quando hai paura?',dopo:'calma'}
+};
+
+/* ================= SUONI ================= */
+const KS='lumo-suoni',KV='lumo-save-v1';
+let suoni=true;try{suoni=localStorage.getItem(KS)!=='0'}catch(_){}
+let ac;
+function nota(f,d=.25,t=0,tipo='sine',v=.13){
+  if(!suoni)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),q=ac.currentTime+t;o.type=tipo;o.frequency.value=f;
+    g.gain.setValueAtTime(0,q);g.gain.linearRampToValueAtTime(v,q+.02);g.gain.exponentialRampToValueAtTime(.001,q+d);o.connect(g).connect(ac.destination);o.start(q);o.stop(q+d+.05)}catch(_){}
+}
+const SCALA=[262,294,330,392,440,523,587,659,784,880,1047,1175];
+const S={toc:()=>nota(520,.12),si:()=>[523,659,784].forEach((f,i)=>nota(f,.3,i*.09)),mah:()=>nota(250,.25,0,'triangle'),fine:()=>[392,523,659,784,1047].forEach((f,i)=>nota(f,.5,i*.11,'triangle')),pop:i=>nota(SCALA[i%SCALA.length],.35,0,'triangle',.18)};
+
+/* ================= LA PARTITA ================= */
+const st={fatte:[],festa:false};
+try{const s=JSON.parse(localStorage.getItem(KV)||'{}');st.fatte=ORD.filter(e=>(s.fatte||[]).includes(e));st.festa=!!s.festa}catch(_){}
+const salva=()=>{try{localStorage.setItem(KV,JSON.stringify(st))}catch(_){}};
+
+let W=800,H=480,modo='mappa',G=null,ep=null,T=0,turno=0;
+const N={x:0,y:-300,tx:0,ty:-300,s:1,e:'',c:null};
+/* espressione e luci di Lumo */
+const nv=(e,...luci)=>{const c=luci.join();if(N.e===e&&N.c===c)return;N.e=e;N.c=c;$('lumo').innerHTML=lumo(e,luci)};
+const vai=(x,y)=>{N.tx=x;N.ty=y};
+const cielo=c=>$('cielo').setAttribute('fill',c);
+/* La scena ha lo zero al centro del prato; si vedono sempre almeno 420 × 480 unità */
+function misura(){
+  const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;
+  const k=min(r.width/420,r.height/480);W=r.width/k;H=r.height/k;
+  $('scena').setAttribute('viewBox',`${-W/2} ${90-H} ${W} ${H}`);
+  if(modo==='mappa'||modo==='festa')scala();
+}
+const vuota=()=>{for(const g of ['fondo','meteo','pers','gioco','buio','sopra'])$(g).innerHTML='';$('meteo').style.opacity='';G=null;$('stage').classList.remove('attivo');$('scena').removeAttribute('tabindex')};
+const K=1.5;
+/* dove sta Lumo mentre si racconta */
+const POSTO=e=>e==='gelosia'?[10,-345]:[-138,e==='paura'?-215:-300];
+const metti=(t,e,x=0,k=K,cl='')=>`<g transform="translate(${x} 0) scale(${k})"><g class="${cl}">${amico(t,e)}</g></g>`;
+
+/* ---- Il pannello ---- */
+const zitto=()=>{try{speechSynthesis.cancel()}catch(_){}$('say').classList.remove('on')};
+function pannello(testo,sotto=''){
+  zitto();$('testo').innerHTML=testo;$('sotto').innerHTML=sotto;$('main').scrollTop=0;
+}
+function azioni(l){
+  $('sotto').insertAdjacentHTML('beforeend',`<div class="az">${l.map(([t],i)=>`<button class="go ${i?'alt':''}" type="button">${t}</button>`).join('')}</div>`);
+  const b=[...$('sotto').querySelectorAll('.go')];b.forEach((x,i)=>x.addEventListener('click',()=>{S.toc();l[i][1]()}));b[0].focus({preventScroll:true,focusVisible:false});
+}
+if(!('speechSynthesis' in window))$('say').hidden=true;
+$('say').addEventListener('click',()=>{
+  if($('say').classList.contains('on'))return zitto();
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance([...$('testo').children,...$('sotto').querySelectorAll('.eco,.em:not(:disabled),.sc:not(:disabled),.chip.si')].map(x=>x.innerText).join('. '));u.lang='it-IT';u.rate=.95;
+    const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>$('say').classList.remove('on');$('say').classList.add('on');speechSynthesis.speak(u)}catch(_){$('say').classList.remove('on')}
+});
+
+/* ---- La radura con i sei funghi ---- */
+function scala(){const k=lim(min(W/415,(H-115)/215),.8,1.9);const g=$('funghi');if(g)g.setAttribute('transform',`translate(0 12) scale(${k})`);if(modo==='mappa')vai(0,-158*k);return k}
+function mappa(nuovo){
+  modo='mappa';ep=null;turno++;vuota();$('bAmici').hidden=true;
+  cielo(st.festa?SERENO:NOTTE);$('fondo').innerHTML=bosco+colline(...(st.festa?PRATO:BUIO));
+  $('meteo').innerHTML=(st.festa?METEO.gioia():'')+`<g id="funghi">${ORD.map((e,i)=>fungo((i-2.5)*66,i%2?26:0,.86,st.fatte.includes(e)&&e,e===nuovo?'entra':'')).join('')}</g>`;
+  nv(st.fatte.length?'gioia':'calma');N.s=.9;scala();
+  const n=st.fatte.length,tutti=n===6;
+  pannello(`<h2>${st.festa?'Il bosco è tutto acceso!':tutti?'Hai acceso tutte le luci!':nuovo?`Hai acceso la luce ${EMO[nuovo].col}!`:n?'Chi vuoi aiutare?':'Un bosco senza luci'}</h2><p>${st.festa?'Puoi tornare da un amico, o guardare di che colore è la tua luce.':tutti?'Gli amici ti aspettano nella radura per la festa.':n?`${n===5?'Manca una luce':`Mancano ${6-n} luci`} al bosco.`:'I funghi del bosco si sono spenti. Li riaccende solo la luce delle emozioni: chi vuoi aiutare per primo?'}</p>`,
+   tutti&&!st.festa?'':`<div class="amici">${ORD.map(e=>{const ok=st.fatte.includes(e);return `<button class="am ${ok?'ok':''}" type="button" data-e="${e}" style="--c:${EMO[e].c}" aria-label="${E[e].chi}${ok?', '+EMO[e].n+', luce accesa':''}">${testina(E[e].t,ok?E[e].dopo:e)}${E[e].chi}${ok?`<svg class="v" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M6 12.5l4 4l8-9" fill="none" stroke="#1d7a4c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}</button>`}).join('')}</div>`);
+  $('sotto').querySelectorAll('.am').forEach(b=>b.addEventListener('click',()=>{S.toc();storia(b.dataset.e)}));
+  if(tutti&&!st.festa)azioni([['Vai alla festa!',finale]]);
+  else if(n){azioni([['Di che colore è la tua luce?',dentroDiMe],...(st.festa?[['Rivedi la festa',finale]]:[])]);$('sotto').querySelector('.go').blur()}
+}
+
+/* ---- Una storia: guarda, dai un nome, aiuta ---- */
+const SCENE={
+rabbia:d=>(d?COLB.map((c,i)=>blocco(125,-i*37,0,c,'')):[blocco(108,0,-12,COLB[0],''),blocco(152,4,20,COLB[1],''),blocco(178,-4,60,COLB[2],''),blocco(90,40,30,COLB[3],''),metti('topo','dolce',-152,.72)]).join(''),
+vergogna:()=>'<g transform="translate(-250 -34)"><path d="M-130 0V-130H130V0Z" fill="#fff0dc"/><path d="M-146-126L0-200L146-126Z" fill="#c8553d"/><path d="M-20 0V-52H20V0Z" fill="#8a5a33"/><path d="M-106-96h40v40h-40ZM66-96h40v40H66Z" fill="#8fd8f7"/><circle cy="-140" r="17" fill="#fff"/><path d="M0-150V-140H8" stroke="#2c2350" stroke-width="3" fill="none"/></g>',
+gioia:()=>`<g transform="translate(132 2)">${bici}</g>`,
+gelosia:()=>'',
+tristezza:()=>`<g transform="translate(0 -26)">${metti('topo','gioia',118,.5)}${metti('gufo','gioia',186,.5)}<g class="salta">${C(152,-74,15,'#ff9330')}${L('M138-78q14 8 28 0M152-89v30',2.5,'#fff')}</g></g>`,
+paura:()=>'<path d="M-1600-20H1600V800H-1600Z" fill="#6e4f3c"/><path d="M-1600-20H1600V-8H-1600Z" fill="#4c3528"/><path d="M0 60m-190 0a190 26 0 1 0 380 0a190 26 0 1 0-380 0" fill="#c9566b"/>'
+};
+const sfondo=(e,dopo)=>{const d=E[e];$('fondo').innerHTML=e==='paura'?SCENE.paura():bosco+colline(...(dopo?PRATO:BUIO));return SCENE[e](dopo)};
+const oggetti={cappotto:['<path d="M-5 0H5V-190H-5ZM-28 0L0-16L28 0" fill="#8a5a33" stroke="#8a5a33" stroke-width="8"/><path d="M-10-168Q-42-160-44-60Q-20-46 0-50Q20-46 44-60Q42-160 10-168Z" fill="#3f8fe5"/><path d="M4-166Q42-160 44-60Q20-46 0-50Z" fill="#2d6fb8"/><path d="M-30-186H30L18-216Q0-224-18-216Z" fill="#ee4b4b"/><path d="M-38-184H38" stroke="#c23333" stroke-width="9" stroke-linecap="round"/>','<path d="M-50 0L-44-90L-76-128L-42-126Q-44-190-34-224L-14-200H14L34-224Q44-190 42-126L76-128L44-90L50 0Q24-18 0 0Q-24-18-50 0Z"/>',-190],
+orsetto:['<path d="M-34 0V-120H-24V0ZM24 0V-60H34V0Z" fill="#8a5a33"/><path d="M-38-70H38V-56H-38Z" fill="#a9713f"/><g transform="translate(2 -66) scale(.52)">'+amico('orso','calma')+'</g>','<path d="M-46 0L-40-60L-66-84L-38-96Q-40-150-24-172L-10-150H14L30-174Q44-150 40-98L68-88L42-58L46 0L22-14L0 0L-22-14Z"/>',-130],
+ramo:['<path d="M-62-70H62V70H-62Z" fill="#fff"/><path d="M-52-60H52V60H-52Z" fill="#33407a"/><circle cx="-24" cy="-30" r="14" fill="#fff6c4"/><path d="M52 40Q10 20-10-10M14 18Q20-20 4-44M30 30Q0 40-20 30" stroke="#8a5a33" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#4fb551"><circle cx="-12" cy="-12" r="8"/><circle cx="4" cy="-44" r="8"/><circle cx="-22" cy="30" r="8"/></g><path d="M0-60V60M-52 0H52" stroke="#fff" stroke-width="6"/>','<path d="M-62-70H62V70H-62Z" opacity=".55"/><path d="M62 56Q20 50 0 20L-40 44L-22 8L-54-10L-16-14L-22-56L6-22L34-50L30-10L62 0Z"/>',0]};
+const POS={cappotto:[-150,-4],orsetto:[152,-4],ramo:[-6,-335]};
+function ombra(k,v){const [x,y]=POS[k],[o,s,oy]=oggetti[k],my=k==='ramo'?0:oy+50;return `<g id="om_${k}" transform="translate(${x} ${y}) scale(${k==='ramo'?.8:1})">${v?o:`<g fill="#1f1640">${s}</g>`+(k==='ramo'?C(-10,8,6,'#ffd23f')+C(12,8,6,'#ffd23f'):C(-13,my+18,7,'#ffd23f')+C(13,my+18,7,'#ffd23f'))}</g>`}
+
+function scena(e){
+  const extra=sfondo(e),d=E[e];cielo(EMO[e].cielo);
+  $('meteo').innerHTML=e==='paura'?'':METEO[e]();
+  $('pers').innerHTML=extra+(e==='paura'?Object.keys(POS).map(k=>ombra(k)).join(''):'')+(e==='gelosia'?`<g transform="translate(112 -14)">${L('M-26-54Q-10-180 30-268',2.5,'#fff')}<g transform="translate(30 -290) scale(.8)">${aqui('#ff9330','#e07416')}</g>${metti('orso','gioia',0,.62)}${metti('topo','gioia',68,.55)}</g>`:'')
+   +metti(d.t,e,e==='gelosia'?-85:0,K,e==='rabbia'||e==='paura'?'trema':e==='gioia'?'salta':'');
+}
+function storia(e){
+  modo='storia';ep=e;turno++;vuota();$('bAmici').hidden=false;const d=E[e];scena(e);
+  N.x=-W/2-80;N.y=-300;N.s=.85;vai(...POSTO(e));nv('calma');
+  pannello(`<h2>${d.h}</h2>${d.st.map(x=>`<p>${x}</p>`).join('')}`);
+  azioni([[`Guarda bene ${d.chi}`,()=>indizi(e)]]);
+}
+function indizi(e){
+  const d=E[e],x0=e==='gelosia'?-85:0;let n=0;
+  $('pers').querySelectorAll('.salta,.trema').forEach(x=>x.classList.remove('salta','trema'));
+  pannello(`<h2>Trova 3 indizi</h2><p>Tocca i cerchi gialli. Che cosa ti dice il corpo di ${d.chi}?</p>`,`<div class="punti">${d.ind.map(()=>'<span class="chip">?</span>').join('')}</div>`);
+  $('sopra').innerHTML=d.ind.map(([x,y],i)=>`<g class="indizio" role="button" tabindex="0" aria-label="Indizio ${i+1}" data-i="${i}" transform="translate(${x0+x*K} ${y*K})"><circle r="32" fill="#0000"/><circle class="p" r="19" fill="#ffd23f55" stroke="#ffd23f" stroke-width="7"/></g>`).join('');
+  $('sopra').querySelectorAll('.indizio').forEach(g=>{
+    const f=()=>{if(g.dataset.ok)return;g.dataset.ok=1;const i=+g.dataset.i,c=$('sotto').querySelectorAll('.chip')[n++];c.textContent=d.ind[i][2];c.classList.add('si');S.pop(n*2);
+      g.innerHTML='<g class="entra"><circle r="16" fill="#1d7a4c" stroke="#fff" stroke-width="3"/><path d="M-7 0l5 6l9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>';g.removeAttribute('tabindex');
+      if(n===3)azioni([['Che emozione è?',()=>domanda(e)]])};
+    g.addEventListener('click',f);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f()}})});
+}
+function domanda(e){
+  $('sopra').innerHTML='';const d=E[e],op=ORD.filter(x=>x===e||d.no[x]);
+  pannello(`<h2>Come si sente ${d.chi}?</h2><p>${d.ind.map((x,i)=>i?x[2].toLowerCase():x[2]).join(', ')}.</p>`,`<div class="emo">${op.map(x=>`<button class="em" type="button" data-e="${x}" style="--c:${EMO[x].c}">${faccina(x)}${EMO[x].n}</button>`).join('')}</div><p class="eco" id="eco" role="status" hidden></p>`);
+  $('sotto').querySelectorAll('.em').forEach(b=>b.addEventListener('click',()=>{
+    const x=b.dataset.e;
+    if(x!==e){S.mah();b.disabled=true;$('eco').hidden=false;$('eco').textContent=d.no[x];$('eco').scrollIntoView({block:'nearest'});return}
+    S.si();nv(e,e);
+    comeAiuti(e);
+  }));
+}
+function comeAiuti(e){
+  const d=E[e],l=[[d.ok],...d.ko];l.push(...l.splice(0,ORD.indexOf(e)%3));
+  pannello(`<h2>Sì, è ${EMO[e].n.toLowerCase()}!</h2><p>${d.si} <b>Come puoi aiutare?</b></p>`,`<div class="aiuti">${l.map(x=>`<button class="sc" type="button">${x[0]}</button>`).join('')}</div><p class="eco" id="eco" role="status" hidden></p>`);
+  $('sotto').querySelectorAll('.sc').forEach((b,i)=>b.addEventListener('click',()=>{
+    if(!l[i][1]){S.si();return aiuta(e)}
+    S.mah();b.disabled=true;$('eco').hidden=false;$('eco').innerHTML=l[i][1]+' <b>Prova in un altro modo.</b>';$('eco').scrollIntoView({block:'nearest'});
+    const g=$('pers').lastElementChild.firstElementChild;g.classList.add('trema');setTimeout(()=>g.classList.remove('trema'),900);
+  }));
+}
+/* tot passi da fare; ogni gioco chiama passo() e, all'ultimo, si va alla fine */
+function aiuta(e){
+  modo='gioco';$('gioco').innerHTML='';$('sopra').innerHTML='';
+  const mio=++turno;let n=0;const g=GIOCHI[e]();
+  pannello(`<h2>${g.h}</h2>${E[e].poi?`<p>${E[e].poi}</p>`:''}<p id="cosa" role="status">${g.t}</p>`,`<div class="punti" id="passi" role="img" aria-label="0 su ${g.n}">${'<i></i>'.repeat(g.n)}</div>`);
+  g.dire=x=>{const c=$('cosa');if(c&&c.innerHTML!==x)c.innerHTML=x};
+  g.passo=()=>{if(n>=g.n)return;$('passi').children[n++].classList.add('si');$('passi').setAttribute('aria-label',`${n} su ${g.n}`);
+    if(n===g.n){g.finito=true;setTimeout(()=>{if(turno===mio)fine(e)},g.attesa||900)}};
+  g.quanti=()=>n;G=g;$('stage').classList.add('attivo');$('scena').setAttribute('tabindex','0');$('scena').focus({preventScroll:true,focusVisible:false});g.via&&g.via();
+}
+function fine(e){
+  modo='storia';const d=E[e];G=null;$('stage').classList.remove('attivo');$('scena').removeAttribute('tabindex');S.fine();
+  $('meteo').style.opacity='';const tieni=e==='gelosia'||e==='paura'?'':$('gioco').innerHTML;
+  cielo(e==='paura'?'#6d5fae':SERENO);$('meteo').innerHTML=e==='paura'?'':METEO.gioia();$('buio').innerHTML='';$('sopra').innerHTML='';
+  if(e!=='gelosia'){const x=sfondo(e,1);$('pers').innerHTML=x+(e==='paura'?Object.keys(POS).map(k=>ombra(k,1)).join(''):'')+metti(d.t,d.dopo,0,K,d.dopo==='gioia'?'salta':'');$('gioco').innerHTML=e==='rabbia'?metti('topo','dolce',-135,.85):tieni}
+  nv('gioia',e);N.s=.85;vai(...POSTO(e));
+  pannello(`<h2>${EMO[e].n}: ecco che cosa hai scoperto</h2><p>${d.fine}</p><p><b>${d.le}</b></p><p class="tu">${d.tu}</p>`);
+  const nuovo=!st.fatte.includes(e);
+  azioni([[nuovo?`Accendi la luce ${EMO[e].col}`:'Torna agli amici',()=>{if(nuovo){st.fatte=ORD.filter(x=>x===e||st.fatte.includes(x));salva();S.fine()}mappa(nuovo?e:null)}]]);
+}
+
+/* ================= I SEI GIOCHI =================
+   giu, muovi, su ricevono il punto toccato; tasto riceve le frecce; tick gira a ogni fotogramma */
+const GIOCHI={
+/* Respirare: tieni premuto per riempire Lumo di luce, lascia per soffiare via il temporale */
+rabbia(){
+  let a=0,fase='attesa',giu=false,f=0;const SU='<b>Tieni premuto</b> e gonfiati di luce: dentro l’aria…';
+  const g={h:'Tre respiri lenti',t:SU,n:3,
+  via(){$('pers').innerHTML=SCENE.rabbia()+`<g id="tito">${metti('orso','rabbia')}</g>`;$('gioco').innerHTML='<circle id="an0" r="92" fill="none" stroke="#fff" stroke-width="10" opacity=".45"/><circle id="an" r="92" fill="none" stroke="#ffd23f" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90)"/>'+L('M-30-215q30 14 60 0M-46-190q46 18 92 0M-34-165q34 14 68 0',6,'#fff','id="fiato" opacity="0"')},
+  giu(){if(fase==='attesa'&&!g.finito){giu=true;nv('dentro','rabbia');nota(196,1.5,0,'sine',.05)}},
+  su(){if(!giu)return;giu=false;if(a>.97)soffia();else if(a>.25)g.dire('Ancora un pochino: tieni premuto finché il cerchio è pieno.')},
+  tick(dt){
+    if(fase==='attesa'){a=lim(a+(giu?dt/2.8:-dt/2),0,1);if(giu&&a>=1)g.dire('<b>Lascia</b> e soffia fuori, piano piano…')}
+    else{a=max(0,a-dt/3.2);if(a===0){fase='attesa';$('fiato').setAttribute('opacity',0);g.passo();const q=g.quanti();$('meteo').style.opacity=1-q/3;cielo([EMO.rabbia.cielo,'#6a3f6a','#59508c',SERENO][q]);$('tito').innerHTML=metti('orso',['rabbia','rabbia','dolce','calma'][q]);nv(q<3?'calma':'gioia','rabbia');if(q<3)g.dire(SU)}}
+    const corta=H<600;vai(corta?min(W/2-100,180):0,corta?-240:-325); /* se la scena è bassa, Lumo sta di fianco */
+    N.s=(corta?.75:1)*(1+a*.42);$('tito').setAttribute('transform',`scale(1 ${1+a*.035})`);
+    $('an').setAttribute('stroke-dasharray',`${a*100} 200`);$('fiato').setAttribute('transform',`translate(${N.x} ${N.y+(corta?285:305)})`);for(const i of ['an','an0'])$(i).setAttribute('transform',`translate(${N.x} ${N.y}) scale(${corta?.8:1}) rotate(-90)`);
+  }};
+  function soffia(){fase='fuori';nv('soffio','rabbia');$('fiato').setAttribute('opacity',.9);nota(147,2.5,0,'sine',.05);g.dire('Fuori l’aria… piano piano…')}
+  return g},
+
+/* La figuraccia: gli amici escono dai cespugli e raccontano la loro */
+vergogna(){
+  const A=[['rana','Rina','Io ho abbracciato la mamma di un altro!',-168],['orso','Tito','Io sono venuto a scuola in pantofole!',-98],['gufo','Ugo','Io mi sono addormentato alla mia festa di compleanno!',98],['coniglia','Nina','Io chiamo «mamma» la maestra almeno una volta al mese!',168]];
+  const g={h:'Chi c’è lì dietro?',t:'Tocca i cespugli che si muovono.',n:4,attesa:3800,
+  via(){vai(-138,-300);N.s=.8;$('gioco').innerHTML=A.map(([t,nome,,x],i)=>`<g class="cesp" role="button" tabindex="0" aria-label="Cespuglio ${i+1}" data-i="${i}"><g id="cs${i}"></g><circle cx="${x}" cy="0" r="46" fill="#0000"/>${cesp(x,34,.86)}</g>`).join('');
+    $('gioco').querySelectorAll('.cesp').forEach(c=>{const f=()=>{if(c.dataset.ok)return;c.dataset.ok=1;c.removeAttribute('tabindex');const [t,nome,x,px]=A[+c.dataset.i];S.pop(g.quanti()*2+2);
+      $('cs'+c.dataset.i).innerHTML=`<g class="entra"><g transform="translate(${px} 26) scale(.72)">${amico(t,'gioia')}</g></g>`;c.querySelector('.f').style.animation='none';
+      g.dire(`<b>${nome}:</b> «${x}»`);g.passo();$('pers').innerHTML=SCENE.vergogna()+metti('riccio',['vergogna','vergogna','dolce','calma','gioia'][g.quanti()])};
+      c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();f()}})})},
+  tick(){}};return g},
+
+/* Le palline di luce: a ogni scoppio la gioia arriva a qualcuno */
+gioia(){
+  let P=[],prox=0,id=0;const A=[['rana',-172],['orso',-112],['gufo',112],['coniglia',172]];
+  const g={h:'Palline di luce',t:'Tocca le palline che salgono: ognuna porta un po’ di gioia agli altri.',n:12,attesa:1600,
+  via(){vai(-138,-310);N.s=.8;$('pers').innerHTML=metti('topo','gioia',0,1.35,'salta');$('gioco').innerHTML='<g id="ospiti"></g>'},
+  giu(p,tasto){if(g.finito)return;let b=null,m=54;
+    for(const q of P){const d=tasto?q.y/1000+1:hypot(q.x-p.x,q.y-p.y);if(d<m){m=d;b=q}}
+    if(!b)return;P=P.filter(q=>q!==b);$(b.id).remove();S.pop(g.quanti());
+    for(let i=0;i<8;i++){const a=i*PI/4;const s=document.createElementNS('http://www.w3.org/2000/svg','circle');s.setAttribute('r',6);s.setAttribute('fill','#ffd23f');$('sopra').append(s);sc.push({s,x:b.x,y:b.y,vx:cos(a)*170,vy:sin(a)*170,t:.45})}
+    g.passo();const n=g.quanti();if(n%3===0){const [t,x]=A[n/3-1];$('ospiti').insertAdjacentHTML('beforeend',`<g class="entra"><g transform="translate(${x} 44) scale(.76)"><g class="salta" style="animation-delay:${-n*.13}s">${amico(t,'gioia')}</g></g></g>`)}},
+  tick(dt){
+    if(!g.finito&&P.length<6&&(prox-=dt)<0){prox=.55;const q={id:'pa'+id,x:(id%2?1:-1)*(40+((id*0.618)%1)*130),y:-60,f:id*1.7,v:62+((id*0.37)%1)*34};id++;P.push(q);$('sopra').insertAdjacentHTML('beforeend',`<g id="${q.id}"><circle r="30" fill="url(#gPalla)" stroke="#fff" stroke-width="4"/><g transform="scale(.8)">${viso('gioia',{d:10,y:-4,m:7})}</g></g>`)}
+    P=P.filter(q=>{q.y-=q.v*dt;const e=$(q.id);if(q.y<-(H-90)-40){e.remove();return false}e.setAttribute('transform',`translate(${q.x+sin(T*1.5+q.f)*16} ${q.y})`);return true});
+    if(g.finito){P.forEach(q=>$(q.id)?.remove());P=[]}
+    sc=sc.filter(k=>{k.t-=dt;if(k.t<=0){k.s.remove();return false}k.x+=k.vx*dt;k.y+=k.vy*dt;k.s.setAttribute('cx',k.x);k.s.setAttribute('cy',k.y);k.s.setAttribute('opacity',k.t/.45);return true});
+  }};let sc=[];return g},
+
+/* Gli aquiloni: si soffia un po' per uno */
+gelosia(){
+  const Q=[{x:-112,h:0,v:0},{x:112,h:0,v:0}];let tocca=0,ferma=0;const nomi=['Rina','Tito'];
+  const g={h:'Un soffio per uno',t:'Tocca l’aquilone di <b>Rina</b> e soffia.',n:8,attesa:1500,
+  via(){N.s=.8;$('pers').innerHTML=`<g id="ch0"></g><g id="ch1"></g>`;$('gioco').innerHTML='<path id="fi0" stroke="#fff" stroke-width="2.5" fill="none"/><path id="fi1" stroke="#fff" stroke-width="2.5" fill="none"/><g id="aq0"></g><g id="aq1"></g>'+'<circle id="mira" r="52" fill="none" stroke="#ffd23f" stroke-width="7" stroke-dasharray="14 12"/>';
+    $('ch0').innerHTML=metti('rana','calma',-112,1);$('ch1').innerHTML=metti('orso','calma',112,1);$('aq0').innerHTML=aqui('#9159d1','#6f3cad');$('aq1').innerHTML=aqui('#ff9330','#e07416');vai(-20,-150)},
+  soffia(i){if(g.finito||ferma>0)return;
+    if(i!==tocca){S.mah();g.dire(`Aspetta il turno: adesso tocca a <b>${nomi[tocca]}</b>.`);return}
+    ferma=.45;Q[i].v+=1;S.pop(g.quanti());nv('soffio','gelosia');tocca=1-i;g.passo();
+    if(g.finito){$('ch0').innerHTML=metti('rana','gioia',-112,1,'salta');$('ch1').innerHTML=metti('orso','gioia',112,1,'salta');$('mira').remove();$('pers').insertAdjacentHTML('beforeend',`<g class="entra"><g transform="translate(0 30)">${metti('topo','gioia',0,.7,'salta')}</g></g>`);g.dire('Volano tutti e due!')}else g.dire(`Bene! Ora tocca a <b>${nomi[tocca]}</b>.`)},
+  giu(p,t){g.soffia(t?tocca:p.x<0?0:1)},tasto(dx){if(dx)g.soffia(dx<0?0:1)},
+  tick(dt){ferma-=dt;if(ferma<=0&&!g.finito)nv('calma','gelosia');
+    Q.forEach((q,i)=>{q.h+=(q.v-q.h)*min(1,dt*3);q.px=q.x+sin(T*1.3+i*2)*(4+q.h*4);q.py=-196-q.h*37+cos(T*1.7+i)*5;const r=sin(T*1.3+i*2)*9;
+      $('aq'+i).setAttribute('transform',`translate(${q.px} ${q.py}) rotate(${r}) scale(.95)`);$('fi'+i).setAttribute('d',`M${q.x+(i?-42:42)}-28Q${q.x+(i?-60:60)} ${(q.py-28)/2} ${q.px} ${q.py+40}`)});
+    const m=$('mira');if(m)m.setAttribute('transform',`translate(${Q[tocca].px} ${Q[tocca].py}) rotate(${T*24})`);
+    vai(ferma>0?Q[1-tocca].x*.2:0,g.finito?-330:Q[tocca].py+70)}};
+  return g},
+
+/* Le gocce di luce: si resta vicino a Nina e intanto sbocciano i fiori della notte */
+tristezza(){
+  const F=[-178,-132,-86,86,132,178].map((x,i)=>({x,a:0,c:['#ffd23f','#ee4b4b','#9159d1','#ff9330','#e86a9a','#fff'][i]}));let piove=false,G0=[],prox=0,suono=0;
+  const g={h:'Resta con lei',t:'Tieni premuto e muoviti: fai scendere gocce di luce sui sei semini.',n:6,attesa:1500,
+  via(){$('meteo').style.opacity=.55;$('pers').innerHTML=SCENE.tristezza()+`<g id="nina">${metti('coniglia','tristezza')}</g>`;vai(0,-325);N.s=1;$('gioco').innerHTML='<g id="gocce"></g>'+F.map((f,i)=>`<g id="fi${i}" transform="translate(${f.x} 46)"></g>`).join('');F.forEach((f,i)=>g.fiore(f,i))},
+  fiore(f,i){const a=f.a,h=a*78,ap=lim((a-.55)/.45,0,1);$('fi'+i).innerHTML=O(0,2,20,7,'#7a5638')+(a<.04?O(0,-3,6,8,'#d9b27a'):L(`M0 0Q${i%2?6:-6} ${-h/2} 0 ${-h}`,6,'#58b56a')+(a>.3?`<path d="M0 ${-h*.35}q18-20 26-4q-12 12-26 4ZM0 ${-h*.45}q-18-20-26-4q12 12 26 4Z" fill="#6cc87a"/>`:'')+(ap?`<g transform="translate(0 ${-h}) scale(${ap})">${caso(6,k=>`<ellipse cy="-14" rx="9" ry="13" fill="${f.c}" transform="rotate(${k*60})"/>`)}<circle r="9" fill="#7a5638"/></g>`:''))},
+  giu(p,t){piove=true;if(!t)vai(lim(p.x,-190,190),-325);nv('tristezza','tristezza')},muovi(p){if(piove)vai(lim(p.x,-190,190),-325)},su(){piove=false;nv('dolce','tristezza')},
+  tasto(dx){vai(lim(N.tx+dx*46,-190,190),-325)},
+  tick(dt){
+    if(piove&&!g.finito){prox-=dt;while(prox<0){prox+=.022;G0.push({x:N.x+(Math.random()-.5)*92,y:N.y+30,v:330})}if((suono-=dt)<0){suono=.16;nota(700+Math.random()*500,.08,0,'sine',.02)}
+      F.forEach((f,i)=>{if(f.a<1&&abs(f.x-N.x)<36){f.a=min(1,f.a+dt/1.1);g.fiore(f,i);if(f.a===1){S.pop(g.quanti()*2);g.passo();const n=g.quanti();if(n===3){$('nina').innerHTML=metti('coniglia','dolce');g.dire('Nina ha alzato gli occhi. Restate ancora un po’ insieme.')}cielo(n>4?'#4562a6':n>2?'#405d98':EMO.tristezza.cielo)}}})}
+    G0=G0.filter(q=>{q.v+=500*dt;q.y+=q.v*dt;return q.y<46});$('gocce').innerHTML=G0.map(q=>`<path d="M${q.x.toFixed(1)} ${q.y.toFixed(1)}v13" stroke="#bfe2ff" stroke-width="4.5" stroke-linecap="round"/>`).join('')}};
+  return g},
+
+/* La luce di Lumo: a guardarle bene, le ombre sono cose di tutti i giorni */
+paura(){
+  const O3={cappotto:{x:-150,y:-105,d:'Era solo un <b>cappotto</b>!',a:0},orsetto:{x:152,y:-85,d:'Ma è il suo <b>orsacchiotto</b>!',a:0},ramo:{x:-6,y:-335,d:'È un <b>ramo</b> fuori dalla finestra!',a:0}};let giu=false;
+  const g={h:'Fai luce sulle ombre',t:'Porta la tua luce su ogni ombra e resta lì un momento.',n:3,attesa:2000,
+  via(){$('gioco').innerHTML='';$('pers').innerHTML=SCENE.paura()+Object.keys(POS).map(k=>ombra(k)).join('')+`<g id="ugo">${metti('gufo','paura',0,1.25)}</g>`;$('buio').innerHTML='<rect id="nero" x="-1600" y="-1600" width="3200" height="2400" fill="#150d33" opacity=".84" mask="url(#mLuce)" style="transition:opacity .8s"/>';N.s=.5;vai(0,-215)},
+  giu(p,t){giu=true;if(!t)g.muovi(p)},su(){giu=false},muovi(p){vai(lim(p.x,-W/2+30,W/2-30),lim(p.y,130-H,20))},libero:true,
+  tasto(dx,dy){vai(lim(N.tx+dx*42,-W/2+30,W/2-30),lim(N.ty+dy*42,130-H,20))},
+  tick(dt){
+    $('buco').setAttribute('cx',N.x);$('buco').setAttribute('cy',N.y);
+    for(const k in O3){const o=O3[k];if(o.a<1&&hypot(o.x-N.x,o.y-N.y)<82){o.a=min(1,o.a+dt/.9);if(o.a===1){$('om_'+k).outerHTML=ombra(k,1);S.si();g.dire(o.d);g.passo();const n=g.quanti();$('nero').style.opacity=[.84,.62,.4,0][n];$('ugo').innerHTML=metti('gufo',['paura','paura','dolce','calma'][n],0,1.25)}}}
+  }};
+  return g}
+};
+
+/* ---- La festa: due emozioni insieme, poi si riaccende tutto il bosco ---- */
+function finale(){
+  modo='storia';ep=null;turno++;vuota();$('bAmici').hidden=false;cielo(NOTTE);$('fondo').innerHTML=bosco+colline(...BUIO);
+  const fila=e=>$('pers').innerHTML=ORD.map((k,i)=>`<g transform="translate(${(i-2.5)*66} ${i%2?34:14}) scale(.7)"><g class="${e==='gioia'?'salta':''}" style="animation-delay:${-i*.23}s">${amico(E[k].t,e)}</g></g>`).join('');
+  fila('dolce');nv('dolce','gioia','tristezza');N.s=1;vai(0,-245);
+  pannello('<h2>La festa delle luci</h2><p>Gli amici sono contenti: stasera si fa festa! E sono anche un po’ tristi, perché dopo la festa ognuno torna a casa sua.</p><p><b>Si possono sentire due emozioni insieme?</b></p>');
+  const poi=()=>{S.si();nv('gioia',...ORD);
+    pannello('<h2>Tanti colori insieme!</h2><p>Sì, si può: succede spesso. Anche la tua luce adesso ha tutti i colori. Il bosco aspetta solo te.</p>');azioni([['Accendi il bosco!',accendi]])};
+  azioni([['Sì!',poi],['Non lo so',poi]]);
+  function accendi(){
+    const mio=++turno;modo='festa';let giu=false,n=0;N.s=.7;
+    const Q=ORD.flatMap((e,i)=>[{e,x:(i-2.5)*70,y:i%2?-300:-335},{e:ORD[(i+3)%6],x:(i-2.5)*70,y:i%2?-192:-222}]);
+    const lanterna=(q,i,on)=>`<g id="la${i}" transform="translate(${q.x} ${q.y})">${on?`<g class="entra">${alone(q.e,0,0,62)}</g>`:''}<path d="M0-40V-20" stroke="#8d97bd" stroke-width="3"/><path d="M-9-20H9L16-8V10L9 20H-9L-16 10V-8Z" fill="${on?EMO[q.e].c:'#3f4b7c'}" stroke="${on?'#fff':'#8d97bd'}" stroke-width="3" stroke-linejoin="round"/></g>`;
+    $('gioco').innerHTML=Q.map((q,i)=>lanterna(q,i)).join('');
+    pannello('<h2>Accendi il bosco</h2><p id="cosa" role="status">Tieni premuto e porta Lumo su tutte le lanterne.</p>');vai(0,-120);
+    $('stage').classList.add('attivo');$('scena').setAttribute('tabindex','0');$('scena').focus({preventScroll:true,focusVisible:false});
+    const sposta=(x,y)=>vai(lim(x,-W/2+30,W/2-30),lim(y,130-H,20));
+    G={giu(p,t){giu=true;if(!t)sposta(p.x,p.y)},su(){giu=false},muovi(p){if(giu)sposta(p.x,p.y)},tasto(dx,dy){sposta(N.tx+dx*35,N.ty+dy*35)},
+    tick(){Q.forEach((q,i)=>{if(q.on||hypot(q.x-N.x,q.y-N.y)>40)return;q.on=1;S.pop(n++);$('la'+i).outerHTML=lanterna(q,i,1);
+        cielo(`color-mix(in srgb,${SERENO} ${n/12*100}%,${NOTTE})`);
+        if(n===12){S.fine();fila('gioia');$('fondo').innerHTML=bosco+colline(...PRATO);$('meteo').innerHTML=METEO.gioia();st.festa=true;salva();
+          setTimeout(()=>{if(turno!==mio)return;$('stage').classList.remove('attivo');G=null;nv('gioia',...ORD);vai(0,-258);
+          pannello('<h2>Il bosco è tutto acceso!</h2><p>Rosso rabbia, arancione vergogna, giallo gioia, verde gelosia, blu tristezza, viola paura.</p><p><b>Non ci sono emozioni sbagliate: per fare luce servono tutte.</b></p>');azioni([['Di che colore è la tua luce?',dentroDiMe],['Torna agli amici',()=>mappa()]])},1500)}})}};
+  }
+}
+
+/* ---- La mia luce: si scelgono una o più emozioni; non si salva niente ---- */
+function dentroDiMe(){
+  modo='luce';ep=null;turno++;vuota();$('bAmici').hidden=false;cielo('#33458c');$('fondo').innerHTML=bosco+colline(...PRATO);nv('calma');N.s=1.5;vai(0,-150);
+  const si=[];
+  pannello('<h2>Di che colore è la tua luce?</h2><p id="cosa" role="status">Tocca come ti senti adesso. Puoi scegliere anche più emozioni.</p>',`<div class="emo sei">${ORD.map(e=>`<button class="em" type="button" aria-pressed="false" data-e="${e}" style="--c:${EMO[e].c}">${faccina(e)}${EMO[e].n}</button>`).join('')}</div>`);
+  $('sotto').querySelectorAll('.em').forEach(b=>b.addEventListener('click',()=>{
+    const e=b.dataset.e,i=si.indexOf(e);i<0?si.push(e):si.splice(i,1);b.setAttribute('aria-pressed',i<0);S.pop(ORD.indexOf(e)*2);
+    $('meteo').innerHTML=ORD.filter(x=>si.includes(x)).map(x=>METEO[x]()).join('');
+    const u=si[si.length-1];cielo(!u?'#33458c':si.length===1?EMO[u].cielo:`color-mix(in srgb,${EMO[u].cielo},${EMO[si[si.length-2]].cielo})`);nv(u||'calma',...si);
+    $('cosa').innerHTML=!u?'Tocca come ti senti adesso. Puoi scegliere anche più emozioni.':(si.length>1?'Quante cose insieme! Succede. ':'')+EMO[u].s+(u!=='gioia'?' <b>Se è troppo grande, parlane con un adulto di cui ti fidi.</b>':'');
+  }));
+}
+
+/* ================= COMANDI ================= */
+const punto=e=>{const m=$('scena').getScreenCTM().inverse();return{x:e.clientX*m.a+m.e,y:e.clientY*m.d+m.f}};
+$('scena').addEventListener('pointerdown',e=>{if(!G||!G.giu)return;try{$('scena').setPointerCapture(e.pointerId)}catch(_){}G.giu(punto(e))});
+$('scena').addEventListener('pointermove',e=>{if(G&&G.muovi&&(G.libero||e.buttons))G.muovi(punto(e))});
+for(const t of ['pointerup','pointercancel'])$('scena').addEventListener(t,()=>G&&G.su&&G.su());
+$('scena').addEventListener('contextmenu',e=>{if(G)e.preventDefault()});
+const FR={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+$('scena').addEventListener('keydown',e=>{
+  if(!G)return;if(FR[e.key]&&G.tasto){e.preventDefault();G.tasto(...FR[e.key])}
+  else if((e.key===' '||e.key==='Enter')&&G.giu){e.preventDefault();if(!e.repeat)G.giu({x:N.x,y:N.y},true)}});
+$('scena').addEventListener('keyup',e=>{if((e.key===' '||e.key==='Enter')&&G&&G.su)G.su()});
+$('scena').addEventListener('blur',()=>G&&G.su&&G.su());
+$('bAmici').addEventListener('click',()=>{S.toc();mappa()});
+let prima=null;
+const aiuto=()=>{zitto();prima=document.activeElement;$('ov').hidden=false;$('ovOk').focus({preventScroll:true,focusVisible:false})},via=()=>{$('ov').hidden=true;if(prima?.isConnected)prima.focus({preventScroll:true,focusVisible:false})};
+$('bHelp').addEventListener('click',aiuto);$('ovOk').addEventListener('click',via);
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))via()});
+$('ov').addEventListener('keydown',e=>{if(e.key==='Escape')via();if(e.key==='Tab')e.preventDefault()});
+const sSuoni=()=>{$('bSuoni').setAttribute('aria-pressed',suoni);$('bSuoni').title=suoni?'Suoni accesi':'Suoni spenti';$('bSuoni').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/>${suoni?'':'<path d="M3 3l18 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'}</svg>`};
+$('bSuoni').addEventListener('click',()=>{suoni=!suoni;try{localStorage.setItem(KS,suoni?'1':'0')}catch(_){}sSuoni();S.si()});
+
+/* ================= SI PARTE ================= */
+let ultimo=0;
+function giro(ms){
+  requestAnimationFrame(giro);const dt=min(.05,(ms-ultimo)/1000||0);ultimo=ms;T+=dt;
+  if(!$('ov').hidden)return;
+  if(G&&G.tick)G.tick(dt);
+  const q=1-Math.exp(-7*dt);N.x+=(N.tx-N.x)*q;N.y+=(N.ty-N.y)*q;
+  $('lumo').setAttribute('transform',`translate(${N.x.toFixed(2)} ${(N.y+(RM.matches?0:sin(T*1.6)*4)).toFixed(2)}) scale(${N.s.toFixed(3)})`);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){zitto();if(G&&G.su)G.su()}});
+new ResizeObserver(misura).observe($('stage'));
+sSuoni();misura();mappa();if(!st.fatte.length){try{if(!localStorage.getItem(KV))aiuto()}catch(_){}}
+requestAnimationFrame(giro);
+}
+</script>
+<script src="../../casa.js"></script>
+</body>
+</html>

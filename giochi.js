@@ -24,5 +24,12 @@ const GIOCHI = [
     frase: 'Sei una tartarughina di mare. Nuota, sali a respirare e ritrova i tuoi fratellini!',
     colore: '#b8324f',
     salvataggio: 'guscio-save-v1'
+  },
+  {
+    id: 'sei-lumo',
+    titolo: 'Sei Lumo',
+    frase: 'Sei una lucciola. Capisci che cosa sentono i tuoi amici e riaccendi il bosco con le emozioni!',
+    colore: '#54379a',
+    salvataggio: 'lumo-save-v1'
   }
 ];
