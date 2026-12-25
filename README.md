@@ -7,6 +7,7 @@ Un sito di giochi per bambini. È fatto di pagine statiche: non c'è niente da c
 - `casa.js`: il pulsante con la casetta che da ogni gioco riporta alla home
 - `statistiche.js`: conta le visite alla home e ai giochi con GoatCounter, senza cookie
 - `giochi/<id>/`: un gioco (`index.html`) e la sua immagine (`copertina.svg`)
+- `staticwebapp.config.json`: impostazioni di Azure Static Web Apps (indirizzi delle cartelle sempre con la barra finale, altrimenti i giochi non trovano `casa.js`)
 
 ## Aggiungere un gioco
 
