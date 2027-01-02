@@ -31,5 +31,12 @@ const GIOCHI = [
     frase: 'Sei una lucciola. Capisci che cosa sentono i tuoi amici e riaccendi il bosco con le emozioni!',
     colore: '#54379a',
     salvataggio: 'lumo-save-v1'
+  },
+  {
+    id: 'sei-virgola',
+    titolo: 'Sei Virgola',
+    frase: 'Sei una gattina d’inchiostro. Rimetti a posto le parole del Grande Libro! Italiano per la quinta.',
+    colore: '#1f6b4a',
+    salvataggio: 'virgola-save-v1'
   }
 ];
